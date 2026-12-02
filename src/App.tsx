@@ -3,10 +3,8 @@ import logo from './images/logo_v1.png';
 import { CATEGORIES, MIN_CATEGORIES, type CategoryKey } from './categories';
 import SpeakerButton from './SpeakerButton';
 import { useAdminAuth } from './adminPage';
-
-// TODO: temporary placeholder text so the speaker button can be tested.
-// Remove once tiles are filled from the database.
-const SAMPLE_TERMS = ['Metoprolol', 'Atorvastatin', 'Sertraline', 'Amlodipine', 'Albuterol'];
+import { getMatchingTerms, shuffle } from './question';
+import { SAMPLE_DRUGS } from './sampleDrugs';
 
 // Game is its own component, defined outside App
 function Game({
@@ -16,7 +14,14 @@ function Game({
   categories: Set<CategoryKey>;
   onBack: () => void;
 }) {
-  const chosen = CATEGORIES.filter(({ key }) => categories.has(key));
+  const [chosen] = useState(() =>
+    CATEGORIES.filter(({ key }) => categories.has(key)).map(({key,label}) => ({
+      key,
+      label,
+      terms: shuffle(new Set(SAMPLE_DRUGS.map(drug => drug[key]))),
+    })),
+  );
+
   const [picked, setPicked] = useState<string[]>([]);
 
   function handleTileClick(id: string) {
@@ -25,15 +30,36 @@ function Game({
     );
   }
 
+  function matchFeedback(){
+  //Read the terms from the tiles the click handler has highlighted
+  const selections = chosen.map(({ key, terms }) => ({
+    key,
+    selected: terms.filter((_, i) => picked.includes(`${key}-${i}`)),
+  }));
+
+  if (selections.some(({ selected }) => selected.length !== 1)) {
+    return 'Select one term in each column.';
+  }
+
+  const [first, second, ...extra] = selections;
+
+  // With three or four columns, all picks must fit the same drug record.
+  const pairs = SAMPLE_DRUGS
+    .filter(drug => extra.every(({ key, selected }) => drug[key] === selected[0]))
+    .map(drug => [drug[first.key], drug[second.key]] as const);
+
+  const validMatches = getMatchingTerms(pairs, first.selected[0]);
+  return validMatches.has(second.selected[0]) ? 'Match!' : 'Try again.';
+}
+
   return (
     <div id="main">
       <div id="cards">
-        {chosen.map(({ key, label }) => (
+        {chosen.map(({ key, label, terms }) => (
           <div key={key} id={`card-${key}`} className="card">
             {label}
-            {Array.from({ length: 5 }).map((_, i) => {
+            {terms.map((text, i) => {
               const tileId = `${key}-${i}`;
-              const text = SAMPLE_TERMS[i];     // TODO: replace with the term from the database
               return (
                 <div key={i} className="tile_wrap">
                   <button
@@ -52,6 +78,7 @@ function Game({
           </div>
         ))}
       </div>
+      <p role="status">{matchFeedback()}</p>
       <button id="quit_btn" type="button" onClick={onBack}>
         Quit
       </button>

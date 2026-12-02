@@ -1,6 +1,6 @@
 type StudyPair = readonly [studyTerm: string, matchingTerm: string];
 
-function shuffle<T>(values: Iterable<T>): T[] {
+export function shuffle<T>(values: Iterable<T>): T[] {
   // Shuffle a copy so the caller's data stays in its original order.
   const items = [...values];
   for (let i = items.length - 1; i > 0; i--) {
@@ -10,14 +10,19 @@ function shuffle<T>(values: Iterable<T>): T[] {
   return items;
 }
 
+export function getMatchingTerms(studyPairs: readonly StudyPair[], studyTerm: string){
+  return new Set(
+    studyPairs.filter(([term]) => term === studyTerm).map(([, matchingTerm]) => matchingTerm),
+  );
+}
+
 export function generateQuestion(studyPairs: readonly StudyPair[]) {
   const studyTerms = new Set(studyPairs.map(([studyTerm]) => studyTerm));
   const cardTerms = new Set(studyPairs.map(([, matchingTerm]) => matchingTerm));
 
   for (const studyTerm of shuffle(studyTerms)) {
-    const validMatches = new Set(
-      studyPairs.filter(([term]) => term === studyTerm).map(([, matchingTerm]) => matchingTerm),
-    );
+    const validMatches = getMatchingTerms(studyPairs, studyTerm)
+    
     // Other valid matches cannot be shown as incorrect cards.
     const nonMatchingTerms = [...cardTerms].filter(term => !validMatches.has(term));
     if (nonMatchingTerms.length < 3) continue;
