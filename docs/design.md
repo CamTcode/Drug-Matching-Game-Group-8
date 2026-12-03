@@ -14,8 +14,7 @@ Technologies decided so far:
 - **React** for the front end
 - **TypeScript** for application code
 - **Supabase** for backend data
-- **Vercel** for primary frontend hosting
-- **Cloudflare** as a backup hosting option
+- **Cloudflare** for primary frontend hosting
 
 Functional and non-functional requirements are in [docs/requirements.md](requirements.md)].
 
@@ -75,7 +74,7 @@ Notes on the diagram:
 
 - Supabase provides the database and a generated API, so no separate custom backend server needed. Game logic (building a round, checking matches) runs in the React app. If some logic must run server-side (validating a large CSV import), it would be added as a Supabase function or database rule.
 -  The team has created an initial Supabase project and added group members with Admin/Owner access. Database tables, application integration, and access policies are still in development.
-- Vercel has been selected as the primary frontend hosting platform, with Cloudflare as a backup option.
+- Cloudflare has been choosen instead of Vercel. This is because collaborating on Vercel with the free teir as a team had very limited capabilities, while Cloudflare had much better options.
 - The admin portal is a protected section of the existing React and TypeScript web app. It is separate from the student-facing game and reachable only after the administrator signs in. It lets the project partner add, edit, and delete drug entries manually and import them in bulk from CSV.
 - **Why a custom admin portal instead of Supabase's built-in CSV upload:** our data model uses separate tables linked by foreign keys, so terms can be related to each other. Supabase's upload tool loads one file into one table and cannot tell which columns belong in which table. The portal splits the uploaded CSV's columns into separate datasets, one per table, and writes each to the correct table with the correct relationships.
 - **Validation before saving:** the portal runs validation scripts on the uploaded file before anything is sent to Supabase. Problems are reported by row and column (for example, "row 14, mechanism_of_action: empty"). Nothing is written until the file passes validation and the partner confirms the import.
@@ -200,7 +199,7 @@ Drugs are not grouped into categories or decks. Each drug is a single entry with
 Privacy: no student data is collected. The game is anonymous (see "Key assumption" in §1), and the only stored data is public drug content provided by the project partner. The single administrator login holds no student information. If accounts or progress tracking are ever added, this section must be revisited for authentication, data retention, and institutional privacy concerns (such as FERPA-type requirements).
 
 ## 5. Deployment
-- Front end hosting: Vercel.
+- Front end hosting: Cloudflare.
   Data: a hosted Supabase.
 - Production: Team Lead will have ownership of both accounts; Project partner agreed to target a working model in Spring 2027.
 - Check before launch: Supabase plan limits, who owns the Supabase project after the team's term ends (ADR-002, to be written). Deployment for mobile compatibility. CSV import works with partner access.
