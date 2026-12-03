@@ -17,6 +17,7 @@ Technologies decided so far:
 - **Cloudflare** for primary frontend hosting
 
 Functional and non-functional requirements are in [docs/requirements.md](requirements.md)].
+
 Our Rollback decision for CloudFlare can be found [here](https://docs.google.com/document/d/1HoQXkvBhDCyr2kreTyC6XONwZnpGja2nD393ma0HeHo/edit?usp=sharing ).
 
 ### Key assumption: anonymous and stateless
