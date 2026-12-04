@@ -68,7 +68,7 @@ export function uploadMultiColumnCsv(
             generic_name: genericName,
             mechanism_of_action: moa,
           })
-          .select('id') //get the automatically generated id of it as a single object
+          .select('id')
           .single();
 
         if (drugError || !drugData) { //handling supabase blocking the insert
