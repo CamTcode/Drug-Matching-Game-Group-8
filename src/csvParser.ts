@@ -20,13 +20,11 @@ export function uploadMultiColumnCsv(
       const rows = results.data; 
       onStatus(`Uploading ${rows.length} drugs to Supabase...`);
 
-
       let successCount = 0;
       
       //controls whether it actually effects the database or not
       //false = editing actual database
       //true = testing
-      const DRY_RUN = false; 
 
       for (const row of rows) { 
 
@@ -46,20 +44,6 @@ export function uploadMultiColumnCsv(
             return;
         }
         //CHANGE LATER -----------------------------------
-        
-        //TESTER SECTION ---------------------------------
-        if (DRY_RUN){
-            console.log('TEST ROW:', {
-            drug: { generic_name: genericName, mechanism_of_action: moa },
-            trade_name: { name: tradeName },
-            disease_use: { description: diseaseUse },
-          });
-          successCount++;
-          onStatus(`[TEST MODE] Parsed ${successCount} of ${rows.length}...`);
-          continue; 
-        }
-        //END TESTER SECTION -----------------------------
-        //everything bbelow is skipped if dry run is true
 
         //Inserting rows for generic name and moa
         const { data: drugData, error: drugError } = await supabase
@@ -79,7 +63,6 @@ export function uploadMultiColumnCsv(
         const drugId = drugData.id; //saving ID so other tables can link to it with fk's
 
         // Insert into trade name table
-        if (tradeName) {
           const { error: tradeError } = await supabase
             .from('temp_trade_name')
             .insert({ //uses table name and inserts trade name
@@ -91,10 +74,9 @@ export function uploadMultiColumnCsv(
             onStatus(`Saved ${genericName}, but failed trade_name: ${tradeError.message}`);
             return;
           }
-        }
 
         // Insert into disease_use table 
-        if (diseaseUse) {
+
           const { error: diseaseError } = await supabase
             .from('temp_disease_use')
             .insert({ //Identical to trade name
@@ -106,7 +88,6 @@ export function uploadMultiColumnCsv(
             onStatus(`Saved ${genericName}, but failed disease_use: ${diseaseError.message}`);
             return;
           }
-        }
 
         successCount++; //shows number of successful uploads
         onStatus(`Uploaded ${successCount} of ${rows.length}...`);
