@@ -18,6 +18,8 @@ Technologies decided so far:
 
 Functional and non-functional requirements are in [docs/requirements.md](requirements.md)].
 
+Our Rollback decision for CloudFlare can be found [here](https://docs.google.com/document/d/1HoQXkvBhDCyr2kreTyC6XONwZnpGja2nD393ma0HeHo/edit?usp=sharing ).
+
 ### Key assumption: anonymous and stateless
 
 The design rests most heavily on one assumption: the game is anonymous and stateless. There are no student accounts, profiles, scores, or progress tracking, and no student data is collected. The only persisted data is the public drug content supplied by the project partner. We confirmed this with the partner.
