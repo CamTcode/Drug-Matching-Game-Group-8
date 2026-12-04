@@ -25,10 +25,15 @@ function Game({
 
   const [picked, setPicked] = useState<string[]>([]);
 
-  function handleTileClick(id: string) {
-    setPicked((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
-    );
+  function handleTileClick(key: CategoryKey, id: string) {
+    setPicked((prev) => {
+      // Clicking the already-selected tile deselects it
+      if (prev.includes(id)) {
+        return prev.filter((p) => p !== id);
+      }
+      // Otherwise, drop any other pick from this column, then add the new one
+      return [...prev.filter((p) => !p.startsWith(`${key}-`)), id];
+    });
   }
 
   function matchFeedback(){
@@ -68,7 +73,7 @@ function Game({
                     className={picked.includes(tileId) ? 'match_tile selected' : 'match_tile'}
                     data-category={key}
                     data-index={i}
-                    onClick={() => handleTileClick(tileId)}
+                    onClick={() => handleTileClick(key, tileId)}
                   >
                     {text}
                   </button>
@@ -231,3 +236,4 @@ export default function App() {
     </div>
   );
 }
+
