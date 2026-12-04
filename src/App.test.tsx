@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from './App';
 import { CATEGORIES } from './categories';
 import { supabase } from './supabaseClient';
+import { SAMPLE_DRUGS } from './sampleDrugs';
 
 vi.mock('./supabaseClient', () => ({
   supabase: {
@@ -254,6 +255,88 @@ describe('tile selection', () => {
   });
 });
 
+const check = () => screen.getByRole('button', { name: 'Check' });
+const status = () => screen.getByRole('status');
+const tileByText = (key: string, text: string) =>
+  Array.from(card(key)!.querySelectorAll<HTMLElement>('.match_tile')).find(
+    (el) => el.textContent === text,
+  )!;
+
+describe('check button', () => {
+  it('is shown on the game screen next to Quit', async () => {
+    const user = setup();
+    await startGame(user);
+    expect(check()).toBeInTheDocument();
+    expect(check().parentElement).toBe(quit().parentElement);
+  });
+
+  it('starts with no message', async () => {
+    const user = setup();
+    await startGame(user);
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('asks for a pick in each column when nothing is selected', async () => {
+    const user = setup();
+    await startGame(user);
+    await user.click(check());
+    expect(status()).toHaveTextContent('Select one term in each column.');
+  });
+
+  it('asks for a pick in each column when only one column has a pick', async () => {
+    const user = setup();
+    await startGame(user);
+    await user.click(tile('generic_name', 0));
+    await user.click(check());
+    expect(status()).toHaveTextContent('Select one term in each column.');
+  });
+
+  it('does not show a result just from selecting tiles', async () => {
+    const user = setup();
+    await startGame(user);
+    const drug = SAMPLE_DRUGS[0];
+    await user.click(tileByText('generic_name', drug.generic_name));
+    await user.click(tileByText('trade_name', drug.trade_name));
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('shows "Match!" when a correct pair is selected and Check is pressed', async () => {
+    const user = setup();
+    await startGame(user);
+    const drug = SAMPLE_DRUGS[0];
+    await user.click(tileByText('generic_name', drug.generic_name));
+    await user.click(tileByText('trade_name', drug.trade_name));
+    await user.click(check());
+    expect(status()).toHaveTextContent('Match!');
+  });
+
+  it('shows "Try again." when a wrong pair is selected and Check is pressed', async () => {
+    const user = setup();
+    await startGame(user);
+    const drug = SAMPLE_DRUGS[0];
+    // a trade name that no drug with this generic name has
+    const other = SAMPLE_DRUGS.find(
+      (d) =>
+        !SAMPLE_DRUGS.some(
+          (x) => x.generic_name === drug.generic_name && x.trade_name === d.trade_name,
+        ),
+    )!;
+    await user.click(tileByText('generic_name', drug.generic_name));
+    await user.click(tileByText('trade_name', other.trade_name));
+    await user.click(check());
+    expect(status()).toHaveTextContent('Try again.');
+  });
+
+  it('clears the message when the game is quit and restarted', async () => {
+    const user = setup();
+    await startGame(user);
+    await user.click(check());
+    await user.click(quit());
+    await user.click(play());
+    expect(status()).toBeEmptyDOMElement();
+  });
+});
+
 describe('quitting', () => {
   it('returns to the menu', async () => {
     const user = setup();
@@ -350,7 +433,6 @@ describe('admin screen', () => {
     expect(screen.getByPlaceholderText('Email')).toBeInTheDocument();
   });
 });
-
 
 describe('admin button across screens', () => {
   it('is shown on both the menu and the game screen', async () => {
