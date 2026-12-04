@@ -350,3 +350,46 @@ describe('admin screen', () => {
     expect(screen.getByPlaceholderText('Email')).toBeInTheDocument();
   });
 });
+
+
+describe('admin button across screens', () => {
+  it('is shown on both the menu and the game screen', async () => {
+    const user = setup();
+    expect(adminLink()).toBeInTheDocument();
+    await startGame(user);
+    expect(adminLink()).toBeInTheDocument();
+  });
+
+  it('is the same element on both screens, so it does not move', async () => {
+    const user = setup();
+    const before = adminLink();
+    await startGame(user);
+    expect(adminLink()).toBe(before);
+  });
+
+  it('leaves the game for the Admin screen when clicked', async () => {
+    const user = setup();
+    await startGame(user);
+    await user.click(adminLink());
+    expect(
+      screen.getByRole('heading', { name: 'Admin Login' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quit' })).not.toBeInTheDocument();
+  });
+
+  it('is not shown on the Admin screen itself', async () => {
+    const user = setup();
+    await user.click(adminLink());
+    expect(screen.queryByRole('button', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('starts a fresh game after leaving through Admin', async () => {
+    const user = setup();
+    await startGame(user);
+    await user.click(tile('generic_name', 0));
+    await user.click(adminLink());
+    await user.click(back());
+    await user.click(play());
+    expect(tile('generic_name', 0)).not.toHaveClass('selected');
+  });
+});
