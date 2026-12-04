@@ -172,10 +172,10 @@ describe('tile grid', () => {
     const user = setup();
     await startGame(user, CATEGORIES.map((c) => c.label));
     const ids = Array.from(document.querySelectorAll('.match_tile')).map((el) => el.id);
-    expect(ids).toHaveLength(CATEGORIES.length * 5);
+    expect(ids).toHaveLength(5 + 5 + 4 + 4); //generic, trade, disease, paths
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain('tile-generic_name-0');
-    expect(ids).toContain('tile-pathway_targeted-4');
+    expect(ids).toContain('tile-pathway_targeted-3'); //4 paths index
   });
 
   it('tags each tile with its category and index', async () => {
