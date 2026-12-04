@@ -29,6 +29,7 @@ function Game({
   );
 
   const [picked, setPicked] = useState<string[]>([]);
+  const [result, setResult] = useState('');
 
   function handleTileClick(key: CategoryKey, id: string) {
     setPicked((prev) => {
@@ -89,10 +90,15 @@ function Game({
           </div>
         ))}
       </div>
-      <p role="status">{matchFeedback()}</p>
-      <button id="quit_btn" type="button" onClick={onBack}>
-        Quit
-      </button>
+      <p role="status">{result}</p>
+      <div id="game_actions">
+        <button id="check_btn" type="button" onClick={() => setResult(matchFeedback())}>
+          Check
+        </button>
+        <button id="quit_btn" type="button" onClick={onBack}>
+          Quit
+        </button>
+      </div>
     </div>
   );
 }
