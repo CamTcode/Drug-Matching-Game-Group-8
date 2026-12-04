@@ -35,11 +35,25 @@ describe('uploadMultiColumnCsv', () => {
   });
 
   it('reports file read errors', async () => {
-    uploadMultiColumnCsv(null as unknown as File, onStatus);
+    const readAsTextMock = vi.fn(function (this: FileReader) {
+      Object.defineProperty(this, 'error', { value: new Error('Disk read error') });
+      this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>);
+    });
+
+    vi.stubGlobal(
+      'FileReader',
+      vi.fn(function () {
+        return { readAsText: readAsTextMock };
+      })
+    );
+
+    uploadMultiColumnCsv(makeCsv(VALID_CSV), onStatus);
 
     await vi.waitFor(() => {
-      expect(onStatus).toHaveBeenCalledWith(expect.stringContaining('Failed to read file:'));
+      expect(onStatus).toHaveBeenCalledWith('Failed to read file: Disk read error');
     });
+
+    vi.unstubAllGlobals();
   });
 
   it('stops when any required column is blank', async () => {
