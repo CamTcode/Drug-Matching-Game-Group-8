@@ -101,7 +101,6 @@ function AdminView({ onBack }: { onBack: () => void }) {
       ) : (
         <div id="upload_section">
           <p>Logged in as: {user.email}</p>
-          {/* Add your upload UI components here */}
           <button id="logout_btn" type="button" onClick={handleLogout}>
             Log Out
           </button>
