@@ -35,7 +35,7 @@ describe('page structure', () => {
   it('has the four category buttons', () => {
     setup();
     CATEGORIES.forEach(({ label }) => expect(category(label)).toBeInTheDocument());
-    expect(screen.getAllByRole('button')).toHaveLength(CATEGORIES.length + 1);
+    expect(screen.getAllByRole('button')).toHaveLength(CATEGORIES.length + 2);
   });
 
   it('starts with the Play button disabled', () => {
@@ -294,7 +294,7 @@ describe('quitting', () => {
 
 //Tests for admin login page section 
 
-const adminLink = () => screen.getByRole('link', { name: 'Admin' });
+const adminLink = () => screen.getByRole('button', { name: 'Admin' });
 const back = () => screen.getByRole('button', { name: 'Back' });
 
 describe('admin screen', () => {
