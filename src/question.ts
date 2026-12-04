@@ -23,7 +23,8 @@ export function generateQuestion(studyPairs: readonly StudyPair[]) {
     if (nonMatchingTerms.length < 3) continue;
 
     const correctMatch = shuffle(validMatches)[0];
-    const cardOptions = shuffle([correctMatch, ...shuffle(nonMatchingTerms).slice(0, 3)]);
+    const wrongMatch = shuffle(nonMatchingTerms).slice(0, 3);
+    const cardOptions = shuffle([correctMatch, ...wrongMatch]);
     return { studyTerm, cardOptions, correctMatch };
   }
 
