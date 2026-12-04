@@ -14,11 +14,18 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('generateQuestion', () => {
   it('shows only one valid drug for a disease shared by two drugs', () => {
-    // Fix the shuffle so the terminal example shows the same cards each run.
-    vi.spyOn(Math, 'random').mockReturnValue(0.99);
-    const question = generateQuestion(drugDiseasePairs.map(([drug, disease]) => [disease, drug]));
-    const cards = question?.cardOptions ?? [];
-    const validDrugs = ['Sertraline', 'Escitalopram'];
+    // Fix the shuffle so the terminal example shows the same cards each run (Fisher–Yates shuffle)
+    vi.spyOn(Math, 'random')
+  .mockReturnValueOnce(0.99)
+  .mockReturnValueOnce(0.99)
+  .mockReturnValueOnce(0.99);
+  const question = generateQuestion(drugDiseasePairs.map(([drug, disease]) => [disease, drug]));
+  if (!question) throw new Error('Expected a question from the sample records.');
+  const cards = question.cardOptions;
+  const validDrugs: string[] = drugDiseasePairs
+    .filter(([, disease]) => disease === question.studyTerm)
+    .map(([drug]) => drug);
+    
     const validCards = cards.filter(card => validDrugs.includes(card));
 
     expect(question?.studyTerm).toBe('Depressive disorder');

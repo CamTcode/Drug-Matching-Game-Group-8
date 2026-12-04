@@ -2,6 +2,15 @@ import process from 'node:process';
 
 const { VITE_SUPABASE_URL: projectUrl, VITE_SUPABASE_PUBLISHABLE_KEY: key } = process.env;
 
+function hasRequiredStudyData(drug){
+  return Boolean(
+    drug?.generic_name &&
+    drug.mechanism_of_action &&
+    drug.trade_name?.length &&
+    drug.disease_use?.length
+  );
+}
+
 try {
   if (!projectUrl || !key?.startsWith('sb_publishable_')) {
     throw new Error('Set the Supabase project URL and a publishable key in .env.local.');
@@ -25,8 +34,9 @@ try {
   if (!response.ok) throw new Error(`Supabase returned HTTP ${response.status}.`);
 
   const [drug] = await response.json();
-  if (!drug?.generic_name || !drug.mechanism_of_action || !drug.trade_name?.length || !drug.disease_use?.length) {
-    throw new Error('Supabase responded, but no readable drug with both linked fields was found.');
+
+  if (!hasRequiredStudyData(drug)) {
+  throw new Error('Supabase responded, but no readable drug with both linked fields was found.');
   }
 
   console.log([

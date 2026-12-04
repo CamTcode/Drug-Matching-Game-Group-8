@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import logo from './images/logo_v1.png';
 import { CATEGORIES, MIN_CATEGORIES, type CategoryKey } from './categories';
 import SpeakerButton from './SpeakerButton';
 import { useAdminAuth } from './adminPage';
 import { getMatchingTerms, shuffle } from './question';
 import { SAMPLE_DRUGS } from './sampleDrugs';
+import { uploadMultiColumnCsv } from './csvParser';
 
 // Game is its own component, defined outside App
 function Game({
@@ -99,6 +100,18 @@ function AdminView({ onBack }: { onBack: () => void }) {
     handleLogout,
   } = useAdminAuth();
 
+  //function for connecting csvParser
+  const [uploadStatus, setUploadStatus] = useState('');
+  //uploadStatus holds current message string
+  //setUploadStatus is the where the text gets updated/shows progress
+
+  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>){ //passes file to e
+    const file = e.target.files?.[0]; 
+    if (!file) return; 
+    uploadMultiColumnCsv(file, setUploadStatus); 
+    e.target.value = '';
+  }
+
   return (
     <div id="main">
       <h1>Admin Login</h1>
@@ -128,7 +141,14 @@ function AdminView({ onBack }: { onBack: () => void }) {
       ) : (
         <div id="upload_section">
           <p>Logged in as: {user.email}</p>
-          {/* Add your upload UI components here */}
+          <p>Upload Drug Terms CSV</p>
+          <input
+            id="csv_upload"
+            type="file"
+            accept=".csv"
+            onChange={handleFileUpload}
+          />
+          {uploadStatus && <p>{uploadStatus}</p>}
           <button id="logout_btn" type="button" onClick={handleLogout}>
             Log Out
           </button>
