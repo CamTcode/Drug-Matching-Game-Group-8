@@ -10,43 +10,36 @@ Create a Pharmacy matching game using trade names, generic names, disease uses, 
 
 ## Risk Register
 
-### R-1 — Technical, H/H
+### R-1 — Team, H/H
 
-The website has not yet been decided as either static or dynamic. This can affect how we host it and how our backend communicates with the frontend.
+Many documents have become outdated inside of the repo and need to be updated for Checkpoint 2.
 
-- **Owner:** Camden
-- **Mitigate:** Discuss at the next team meeting.
-- **Trigger:** Team members assume different options and cause coding conflicts.
+- **Asked:** Needs to be done by 12/4/26 
+- **Owner:** Olivia
+- **Mitigate:** Review current documents and compare it to the most recent PR's. Discuss with team about what needs to be changed.
+- **Trigger:** Documents stay unedited, or members don't know which documents they need to change and some become outdated.
 
-### R-2 — Team, M/H
+### R-2 — Technical, M/H
 
-The current team meeting time keeps changing, which can make it difficult to organize our current work.
+We have no formatter in our CI pipeline. Although not detrimental, we are editing and work consistently on the same files. This can lead to messy looking code as we all have different ways of writing. 
 
-- **Asked:** Need to be done by 11/5/27.
-- **Owner:** Aimee
-- **Mitigate:** Send emails to everyone and replan on a more stable time.
-- **Trigger:** Discussions about major topics happen too late, or assumptions get made.
+- **Owner:** Seth
+- **Mitigate:** Begin research on a formatter or an addition to an existing tool
+- **Trigger:** PR's show increasingly harder to read code
 
 ### R-3 — Business, M/M
 
-The general plan of what the game will look like has not been discussed yet with our partner. It has been open-ended so far, but we want to make sure it is still something they think would work.
+Our supabase will pause due to inactivity as we are on the free tier and it's currently undecided how we are going to deal with this. Our website can't query the database while it's paused, causing it to fail completely. 
 
-- **Asked:** Need to be done by 11/6/27.
-- **Owner:** Olivia
-- **Trigger:** Designing begins, but there is a conflict with appearances or how the text will show.
+- **Owner:** Camden
+- **Mitigate:** Research into different methods of how to solve this, including contacting our partner about it. 
+- **Trigger:** Goes undecided before winter term and our best time to test different methods (when most of us will be on break), is wasted. 
 
-### R-4 — Technical, L/M
+### R-4 — Technical, L/L
 
-There is no check or plan to update our linter rules as we progress. As the project gets more complex, outdated rules could flag false errors or miss important checks.
+Our src folder is beginning to become bloated with all of our different files accumulating inside. We need to separate them into folders and update imports for clarity. 
 
-- **Owner:** Seth
-- **Mitigate:** Assign sprints where we review our linter rules.
-- **Trigger:** Older rules cause errors or conflicts with newer code.
+- **Owner:** Aimee
+- **Mitigate:** Hold accountability to owners of files that haven't been organized by 12/5/26, sending a message in the discord.
+- **Trigger:** Files remain unorganized up to the day of our Checkpoint 2, being rushed last minute. 
 
-### R-5 — Team, L/M
-
-`directions.md` contains our current goals but needs to be expanded to include more future goals. Future decisions may impact our current goals, potentially causing limitations or conflicts.
-
-- **Owner:** Olivia
-- **Mitigate:** Discuss at team meetings and update the document.
-- **Trigger:** After reaching our current goals, the team becomes unfocused because future goals have not been established.
