@@ -21,11 +21,11 @@ Many documents have become outdated inside of the repo and need to be updated fo
 
 ### R-2 — Technical, M/H
 
-We have no formatter in our CI pipeline. Although not detrimental, we are editing and work consistently on the same files. This can lead to messy looking code as we all have different ways of writing. 
+We have no formatter or linter in our CI pipeline. Although not detrimental, we are editing and work consistently on the same files. This can lead to messy looking code as we all have different ways of writing. 
 
-- **Owner:** Seth
+- **Owner:** Aimee
 - **Mitigate:** Begin research on a formatter or an addition to an existing tool
-- **Trigger:** PR's show increasingly harder to read code
+- **Trigger:** PR's become increasingly hard to read, to the point where it starts affecting how our work is graded. 
 
 ### R-3 — Business, M/M
 
@@ -37,7 +37,7 @@ Our supabase will pause due to inactivity as we are on the free tier and it's cu
 
 ### R-4 — Technical, L/L
 
-Our src folder is beginning to become bloated with all of our different files accumulating inside. We need to separate them into folders and update imports for clarity. 
+Our src folder is beginning to become bloated with all of our different files accumulating inside. We need to separate them into separate folders and update imports for clarity. 
 
 - **Owner:** Aimee
 - **Mitigate:** Hold accountability to owners of files that haven't been organized by 12/5/26, sending a message in the discord.
