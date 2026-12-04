@@ -217,6 +217,41 @@ describe('tile selection', () => {
     await user.click(tile('trade_name', 2));
     expect(document.querySelectorAll('.match_tile.selected')).toHaveLength(2);
   });
+
+    it('replaces the selection when another tile in the same column is clicked', async () => {
+    const user = setup();
+    await startGame(user);
+    await user.click(tile('generic_name', 0));
+    await user.click(tile('generic_name', 1));
+    expect(tile('generic_name', 0)).not.toHaveClass('selected');
+    expect(tile('generic_name', 1)).toHaveClass('selected');
+    expect(document.querySelectorAll('.match_tile.selected')).toHaveLength(1);
+  });
+
+  it('only replaces the pick in the clicked column, leaving other columns alone', async () => {
+    const user = setup();
+    await startGame(user);
+    await user.click(tile('generic_name', 0));
+    await user.click(tile('trade_name', 2));
+    await user.click(tile('generic_name', 1));
+    expect(tile('generic_name', 0)).not.toHaveClass('selected');
+    expect(tile('generic_name', 1)).toHaveClass('selected');
+    expect(tile('trade_name', 2)).toHaveClass('selected');
+    expect(document.querySelectorAll('.match_tile.selected')).toHaveLength(2);
+  });
+
+  it('never has more than one selected tile per column with all four columns', async () => {
+    const user = setup();
+    await startGame(user, CATEGORIES.map((c) => c.label));
+    for (const { key } of CATEGORIES) {
+      await user.click(tile(key, 0));
+      await user.click(tile(key, 1));
+    }
+    CATEGORIES.forEach(({ key }) =>
+      expect(card(key)!.querySelectorAll('.match_tile.selected')).toHaveLength(1),
+    );
+    expect(document.querySelectorAll('.match_tile.selected')).toHaveLength(CATEGORIES.length);
+  });
 });
 
 describe('quitting', () => {
