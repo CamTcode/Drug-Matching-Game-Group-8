@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-The Customizable Drug-Matching Study Game is a game-based study app for PharmD students preparing for their final licensing exam. It is built with a React front end, TypeScript, and Supabase for backend data.
+The Customizable Drug-Matching Study Game is a game-based study app for PharmD students practice relationships between generic drug names, trade names, mechanisms of action, and disease uses before their licensing exam. preparing for their final licensing exam. We use React and TypeScript and runs in a web browser. Cloudflare Workers hosts the current frontend. Supabase provides the database and authentication used by the current code. 
 
 Intended users:
 
@@ -32,47 +32,23 @@ If the scope ever changes (for example, progress tracking, spaced repetition, or
 
 Each round shows 2–4 columns. Each column holds one field of the drug entries in that round (generic name, trade name, mechanism of action, disease use). The player matches the items across columns that belong to the same drug. The number of columns (2, 3, or 4) sets how many fields are matched at once. Rounds are built at runtime by sampling drug entries. The "simpler" and "more complex" modes: [TBD, define here or in [docs/requirements.md](requirements.md)].
 
+The grid and the four-choice gamemodes have different rules. If two drugs share a disease, the grid can accept either valid selection. The four-choice generator selects one valid drug for the cards and excludes the other from the wrong choices.
 
 ## 2. Architecture
 
-### Context diagram (C4 level 1)
+### Context diagram
 
 ```mermaid
 flowchart LR
-    student["Pharmacy Student<br/>plays matching games"]
-    admin["Administrator<br/>maintains drug content"]
-    game["Drug-Matching Study Game<br/>(this system)"]
-    csv["CSV files<br/>drug data prepared by the project side"]
-
-    student -->|plays on computer or phone| game
-    admin -->|adds, edits, imports content| game
-    csv -.->|imported by admin| game
+    student["Student"] --> app["React app on Cloudflare Workers"]
+    app --> grid["Category selection and placeholder grid"]
+    admin["Administrator"] --> login["Admin sign-in screen"]
+    app --- login
+    login --> auth["Supabase Auth"]
+    terminal["Developer terminal"] --> api["Supabase Data API"]
+    api --> db[("drug, trade_name, disease_use")]
 ```
-
-### Container diagram (C4 level 2)
-
-```mermaid
-flowchart LR
-    student["Pharmacy Student"]
-    admin["Administrator"]
- 
-    subgraph system["Drug-Matching Study Game"]
-        subgraph app["React + TypeScript Web App"]
-            game["Game UI<br/>matching rounds, 2-4 columns"]
-            portal["Admin portal<br/>entry editing, CSV import"]
-        end
-        supa["Supabase<br/>hosted backend: API and database"]
-        db[("Postgres database<br/>drug entries")]
-    end
- 
-    student -->|browser, computer or phone| game
-    admin -->|browser| portal
-    game -->|reads entries, HTTPS| supa
-    portal -->|reads and writes entries, HTTPS| supa
-    supa --> db
-```
-
-Notes on the diagram:
+Notes on the diagram and Current work:
 
 - Supabase provides the database and a generated API, so no separate custom backend server needed. Game logic (building a round, checking matches) runs in the React app. If some logic must run server-side (validating a large CSV import), it would be added as a Supabase function or database rule.
 -  The team has created an initial Supabase project and added group members with Admin/Owner access. Database tables, application integration, and access policies are still in development.
@@ -82,6 +58,19 @@ Notes on the diagram:
 - **Validation before saving:** the portal runs validation scripts on the uploaded file before anything is sent to Supabase. Problems are reported by row and column (for example, "row 14, mechanism_of_action: empty"). Nothing is written until the file passes validation and the partner confirms the import.
 - **Single-transaction write:** one upload touches several linked tables, so the portal sends the validated data to a Supabase function that inserts everything in one database transaction. If any insert fails, the whole import is rolled back, so a failure cannot leave partial or orphaned rows.
 - Phone support is through the browser, so the UI must be responsive. Possibly need to be installable as a PWA is [TBD].
+
+Current work:
+
+| Component | Status and responsibility |
+| --- | --- |
+| Student web app | Category selection, a placeholder grid, and read-aloud are on `main`. Matching feedback with sample records is in PR #52. |
+| Question generator | Standalone logic and tests are on `main`. The generator takes related term pairs and can be exercised from a terminal. |
+| Admin screen | The browser app has Supabase sign-in and sign-out. [PR #60](https://github.com/CamTcode/Drug-Matching-Game-Group-8/pull/60) proposes a CSV upload that writes to the three `temp_*` tables. |
+| Supabase Auth and Data API | The browser uses Supabase for sign-in. A separate read-only script requests one linked drug record from the Data API. |
+| Postgres | The connected live project has three tables used by the read check, three linked tables targeted by the proposed CSV upload, and a separate flat table named `Temp Data`. See §4. |
+
+### Proposed CSV Upload Flow
+- Currently parses in the browser and writes rows to the `temp_*` tables. Validation location, duplicate behavior, and whether valid rows may be saved when another row fails is TBD
 
 ```mermaid
 flowchart TD
@@ -109,32 +98,20 @@ flowchart TD
     G -- yes --> W["Write accepted rows to Postgres"]
     W --> S["Show per-row results"]
 ```
- 
-Decisions this diagram depends on: where validation runs, how duplicates are handled, and the multi-value delimiter.
-
-### Architecture components
-
-| Component | Responsibility | Status |
-|---|---|---|
-| React + TypeScript web app: game | Interface students use to play matching games; supports 2–4 column matching and simpler/more complex modes; usable on desktop and phone screens | [planned] |
-| React + TypeScript web app: admin portal | Lets the administrator sign in, add, edit, and delete drug entries, and import them from CSV; validates files before saving and splits columns into per-table datasets; connected to Supabase| [planned] |
-| Supabase (API) | Receives reads and writes from the web app and enforces access rules (public reads, administrator-only writes); runs the transactional import function | [in progress]: project created and team added; application integration and access policies not yet done |
-| Postgres database (inside Supabase) | Stores the drug entries the game uses | [in progress]: hosted with the Supabase project; tables not yet created |
-
+- Once the student grid reads live data, decide what message and retry option to show if the request fails or returns too few usable records.
 - If Supabase fails then there would be no content to fill out the drug data and would be left blank giving no options to choose from for matching
+
 ## 3. Interfaces and Contracts
 
 ### Web app ↔ Supabase
 
-The web app talks to Supabase through the Supabase JavaScript/TypeScript client library over HTTPS. The game reads drug entries; the admin portal is able to read and writes them. 
+The web app talks to Supabase through the Supabase JavaScript/TypeScript client library over HTTPS and for the Admin Sign in. The game reads should read drug entries; the admin portal should be able to read and write them. 
 
-### Access control [proposed, not yet implemented]
+### Access control
 
 Students are anonymous: they do not log in and can only read drug entries.
 
-The only login is a single administrator account for the project partner. The team creates it through Supabase Auth, and public sign-ups are disabled so no one else can register. Administration happens in an admin portal built into the game website. The portal is separate from the student-facing game and reachable only after signing in.
-
-Supabase access policies (row-level security) allow reads for everyone and allow writes, including CSV import, only for the authenticated administrator account. Only the administrator can add, edit, or delete drug entries, so the data stays protected.
+Students do not log in to play. Row-level security (RLS) is enabled on the study tables, and the saved schema has anonymous `SELECT` policies. The administrator login exists. The intended editing policy is that only the authorized maintainer can write. Verify effective permissions and public sign-up settings before describing that policy as complete.
 
 ### CSV import format
 
@@ -149,21 +126,20 @@ The partner supplies a normal CSV with one row per drug and one column per field
 
 **Format rules**
 
-- The first row is a header row with exactly the column names above.
-- The file is encoded as UTF-8.
-- Cells with more than one value separate them with a pipe character (`|`), for example `Tylenol|Panadol`. The portal splits these cells to create the rows in the trade name, disease use, and mechanism tables.
-- Duplicate rule: `generic_name` must be unique within the file and must not already exist in the database. Comparison ignores capitalization and surrounding spaces. A file with duplicates is rejected.
+**Saving and errors** The draft inserts the drug first, then uses its ID for the related rows. These are separate requests, so an error can leave earlier inserts saved. The final rules for multiple values, duplicate rows, and handling partial uploads are open.
+
+**Partner support** Eventually will need to provide a clean example CSV and a short format sheet that explains how to save it from Excel as CSV UTF-8.
+
+- Duplicate rule: `generic_name` must be unique within the file and must not already exist in the database for insert.
 - Empty required cells are rejected.
 
 **Where the rules come from.** We already have a sample of the partner's data, so the column rules and the multi-value convention are derived from it, and the sample is also used as a test case for the validator.
 
-**Partner support.** We give the partner a clean example CSV and a short format sheet. The sheet explains how to save from Excel as "CSV UTF-8" so special characters survive.
-
-**Error reporting.** The portal reports problems by row and column (for example, "row 14, mechanism_of_action: empty"). Nothing is saved until the whole file passes and the partner confirms the import.
+**(Possible) Error reporting method** The portal reports problems by row and column (for example, "row 14, mechanism_of_action: empty"). Nothing is saved until the whole file passes and the partner confirms the import. This is proposed but further agreement will be needed on design.
 
 ### TypeScript
 
-The project uses TypeScript for application code. Shared interfaces and types should be used where components exchange structured data, in particular a `DrugEntry` type that matches the database row and the CSV columns. If the team generates types from the Supabase database, record the command here once it exists.
+The project uses TypeScript for application code. Shared interfaces and types should be used where components exchange structured data, in particular a `DrugEntry` type that matches the database row and the CSV columns. Document the mapping from CSV columns to database records and from database records to game categories when those paths are agreed.
 
 ## 4. Data Model
 
@@ -205,8 +181,7 @@ Privacy: no student data is collected. The game is anonymous (see "Key assumptio
   Data: a hosted Supabase.
 - Production: Team Lead will have ownership of both accounts; Project partner agreed to target a working model in Spring 2027.
 - Check before launch: Supabase plan limits, who owns the Supabase project after the team's term ends (ADR-002, to be written). Deployment for mobile compatibility. CSV import works with partner access.
-- Rollback: redeploy the previous front-end build. Try it once and record that it
-  works.
+- Rollback: redeploy the previous front-end build. Try it once and record that it works. https://docs.google.com/document/d/1HoQXkvBhDCyr2kreTyC6XONwZnpGja2nD393ma0HeHo/edit?tab=t.0 
 
 ## 6. Deferred Decisions
 
@@ -217,9 +192,9 @@ Privacy: no student data is collected. The game is anonymous (see "Key assumptio
 
 ## 7. Open Technical Questions
 
-- **Duplicates already in the database:** the current design rejects the file. Confirm with the partner whether they would rather update existing drugs when they re-upload.
-- **Multi-value delimiter:** confirm the pipe character (`|`) against the partner's sample file.
-- **Repo and hosting access:** how will content and code reach GitHub, through the hosting platform or a repo token? (Your original fourth question was about this; keep it only if it is still unresolved.)
+- **Duplicates already in the database:** Decide on how to handle uploading duplicates in a file upload.
+- **CSV staging:** Decide how approved content moves from the `temp_*` tables to the tables the live read check uses.
+- **Data store and access:** Reconcile the Supabase implementation with the D1 decision and agree who owns the hosting and database accounts after handoff or how it will be handled.
 
 ## 8. Development Workflow
 
@@ -234,4 +209,8 @@ Commands:
 
 ### Testing [partially implemented]
 
-Vitest coverage tooling is being incorporated into the project to support automated testing and code coverage. It has been implemented with limited capacity.
+Vitest runs automated tests in GitHub Actions and produces a coverage report. On `main` and also checks from Supabase for and insufficient-data handling. And Cloudflare deployment success
+
+- `npm test` runs the test suite.
+- `npm run test:coverage` runs the suite with coverage.
+- `npm run check:supabase` runs the separate live read check.
