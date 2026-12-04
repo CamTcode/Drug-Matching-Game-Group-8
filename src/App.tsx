@@ -122,6 +122,7 @@ function AdminView({ onBack }: { onBack: () => void }) {
     e.target.value = '';
   }
 
+  //Admin login
   return (
     <div id="main">
       <h1>Admin Login</h1>
