@@ -4,5 +4,6 @@
   "assets": {
     "directory": "./dist"
     //Used for communicating with cloudflare
-  }
+  },
+  "previews": {}
 }
