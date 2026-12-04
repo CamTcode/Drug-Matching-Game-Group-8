@@ -1,7 +1,13 @@
 import { speak } from './speak';
 import './speaker.css';
 
-export default function SpeakerButton({ text }: { text: string }) {
+export default function SpeakerButton({
+  text,
+  applyFixes = true,
+}: {
+  text: string;
+  applyFixes?: boolean;
+}) {
   // Nothing to read yet (e.g. empty placeholder tile), so show no button.
   if (!text) return null;
 
@@ -10,7 +16,7 @@ export default function SpeakerButton({ text }: { text: string }) {
       type="button"
       className="speaker_btn"
       aria-label={`Read aloud: ${text}`}
-      onClick={() => speak(text)}
+      onClick={() => speak(text, applyFixes)}
     >
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <path
