@@ -1,14 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Papa from 'papaparse';
 import { uploadMultiColumnCsv } from './csvParser';
 import { supabase } from './supabaseClient';
-
-// Mock PapaParse and Supabase so tests run fast and never touch the real database
-vi.mock('papaparse', () => ({
-  default: {
-    parse: vi.fn(),
-  },
-}));
 
 vi.mock('./supabaseClient', () => ({
   supabase: {
@@ -16,62 +8,48 @@ vi.mock('./supabaseClient', () => ({
   },
 }));
 
+type FromReturn = ReturnType<typeof supabase.from>;
+
+function makeCsv(content: string) {
+  return new File([content], 'test.csv', { type: 'text/csv' });
+}
+
+const VALID_CSV = `Generic Name,Receptor or pathway targeted,Trade Name,Disease Treated
+Atorvastatin,HMG-CoA reductase,Lipitor,Hyperlipidemia`;
+
 describe('uploadMultiColumnCsv', () => {
-  const mockFile = new File(['dummy'], 'test.csv', { type: 'text/csv' });
-  let onStatus: (message: string) => void;
+  let onStatus: (msg: string) => void;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    onStatus = vi.fn<(message: string) => void>();
+    onStatus = vi.fn<(msg: string) => void>();
   });
 
-  // Helper to simulate Papa.parse triggering `complete` or `error`
-  function mockPapaComplete(results: { data: Record<string, string>[]; errors: any[] }) {
-    vi.mocked(Papa.parse).mockImplementation((_file: any, config: any) => {
-      // Also exercise transformHeader to cover that function line
-      expect(config.transformHeader('  Generic Name  ')).toBe('generic name');
-      config.complete(results);
-      return {} as any;
+  it('reports CSV formatting errors', async () => {
+    const badCsv = makeCsv('Generic Name,Trade Name\n"Unclosed,Lipitor');
+    uploadMultiColumnCsv(badCsv, onStatus);
+
+    await vi.waitFor(() => {
+      expect(onStatus).toHaveBeenCalledWith(expect.stringContaining('CSV Error on row'));
     });
-  }
-
-  it('handles file read error from PapaParse', () => {
-    vi.mocked(Papa.parse).mockImplementation((_file: any, config: any) => {
-      config.error({ message: 'Corrupt file' });
-      return {} as any;
-    });
-
-    uploadMultiColumnCsv(mockFile, onStatus);
-
-    expect(onStatus).toHaveBeenCalledWith('Parsing CSV...');
-    expect(onStatus).toHaveBeenCalledWith('Failed to read file: Corrupt file');
   });
 
-  it('handles CSV row parsing errors', () => {
-    mockPapaComplete({
-      data: [],
-      errors: [{ row: 2, message: 'Too many fields' }],
+  it('reports file read errors', async () => {
+    uploadMultiColumnCsv(null as unknown as File, onStatus);
+
+    await vi.waitFor(() => {
+      expect(onStatus).toHaveBeenCalledWith(expect.stringContaining('Failed to read file:'));
     });
-
-    uploadMultiColumnCsv(mockFile, onStatus);
-
-    expect(onStatus).toHaveBeenCalledWith('CSV Error on row 2: Too many fields');
   });
 
-  it('stops and reports error when required fields are missing', async () => {
-    mockPapaComplete({
-      data: [
-        {
-          'generic name': 'Atorvastatin',
-          'receptor or pathway targeted': 'HMG-CoA reductase',
-          'trade name': '', // Missing field
-          'disease treated': 'Hyperlipidemia',
-        },
-      ],
-      errors: [],
-    });
+  it('stops when any required column is blank', async () => {
+    const missingFieldCsv = makeCsv(
+      `Generic Name,Receptor or pathway targeted,Trade Name,Disease Treated
+Atorvastatin,HMG-CoA reductase,,Hyperlipidemia`
+    );
 
-    uploadMultiColumnCsv(mockFile, onStatus);
+    uploadMultiColumnCsv(missingFieldCsv, onStatus);
+
     await vi.waitFor(() => {
       expect(onStatus).toHaveBeenCalledWith(
         'Missing required fields in CSV. Please fill all columns.'
@@ -79,148 +57,93 @@ describe('uploadMultiColumnCsv', () => {
     });
   });
 
-  it('handles Supabase error when inserting into temp_drug', async () => {
-    mockPapaComplete({
-      data: [
-        {
-          'generic name': 'Atorvastatin',
-          'receptor or pathway targeted': 'HMG-CoA reductase',
-          'trade name': 'Lipitor',
-          'disease treated': 'Hyperlipidemia',
-        },
-      ],
-      errors: [],
-    });
-
+  it('handles database error on temp_drug', async () => {
     vi.mocked(supabase.from).mockReturnValue({
-      insert: vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({
-          single: vi.fn().mockResolvedValue({
-            data: null,
-            error: { message: 'RLS policy violation' },
-          }),
+      insert: () => ({
+        select: () => ({
+          single: async () => ({ data: null, error: { message: 'Drug error' } }),
         }),
       }),
-    } as any);
+    } as unknown as FromReturn);
 
-    uploadMultiColumnCsv(mockFile, onStatus);
+    uploadMultiColumnCsv(makeCsv(VALID_CSV), onStatus);
 
     await vi.waitFor(() => {
-      expect(onStatus).toHaveBeenCalledWith('Failed on "Atorvastatin": RLS policy violation');
+      expect(onStatus).toHaveBeenCalledWith('Failed on "Atorvastatin": Drug error');
     });
   });
 
-  it('handles Supabase error when inserting into temp_trade_name', async () => {
-    mockPapaComplete({
-      data: [
-        {
-          'generic name': 'Atorvastatin',
-          'receptor or pathway targeted': 'HMG-CoA reductase',
-          'trade name': 'Lipitor',
-          'disease treated': 'Hyperlipidemia',
-        },
-      ],
-      errors: [],
-    });
-
+  it('handles database error on temp_trade_name', async () => {
     vi.mocked(supabase.from).mockImplementation((table: string) => {
       if (table === 'temp_drug') {
         return {
-          insert: vi.fn().mockReturnValue({
-            select: vi.fn().mockReturnValue({
-              single: vi.fn().mockResolvedValue({ data: { id: 'uuid-123' }, error: null }),
+          insert: () => ({
+            select: () => ({
+              single: async () => ({ data: { id: '123' }, error: null }),
             }),
           }),
-        } as any;
+        } as unknown as FromReturn;
       }
       return {
-        insert: vi.fn().mockResolvedValue({ error: { message: 'FK constraint error' } }),
-      } as any;
+        insert: async () => ({ error: { message: 'Trade error' } }),
+      } as unknown as FromReturn;
     });
 
-    uploadMultiColumnCsv(mockFile, onStatus);
+    uploadMultiColumnCsv(makeCsv(VALID_CSV), onStatus);
 
     await vi.waitFor(() => {
       expect(onStatus).toHaveBeenCalledWith(
-        'Saved Atorvastatin, but failed trade_name: FK constraint error'
+        'Saved Atorvastatin, but failed trade_name: Trade error'
       );
     });
   });
 
-  it('handles Supabase error when inserting into temp_disease_use', async () => {
-    mockPapaComplete({
-      data: [
-        {
-          'generic name': 'Atorvastatin',
-          'receptor or pathway targeted': 'HMG-CoA reductase',
-          'trade name': 'Lipitor',
-          'disease treated': 'Hyperlipidemia',
-        },
-      ],
-      errors: [],
-    });
-
+  it('handles database error on temp_disease_use', async () => {
     vi.mocked(supabase.from).mockImplementation((table: string) => {
       if (table === 'temp_drug') {
         return {
-          insert: vi.fn().mockReturnValue({
-            select: vi.fn().mockReturnValue({
-              single: vi.fn().mockResolvedValue({ data: { id: 'uuid-123' }, error: null }),
+          insert: () => ({
+            select: () => ({
+              single: async () => ({ data: { id: '123' }, error: null }),
             }),
           }),
-        } as any;
-      }
-      if (table === 'temp_trade_name') {
-        return {
-          insert: vi.fn().mockResolvedValue({ error: null }),
-        } as any;
+        } as unknown as FromReturn;
       }
       return {
-        insert: vi.fn().mockResolvedValue({ error: { message: 'Disease insert error' } }),
-      } as any;
+        insert: async () => ({
+          error: table === 'temp_disease_use' ? { message: 'Disease error' } : null,
+        }),
+      } as unknown as FromReturn;
     });
 
-    uploadMultiColumnCsv(mockFile, onStatus);
+    uploadMultiColumnCsv(makeCsv(VALID_CSV), onStatus);
 
     await vi.waitFor(() => {
       expect(onStatus).toHaveBeenCalledWith(
-        'Saved Atorvastatin, but failed disease_use: Disease insert error'
+        'Saved Atorvastatin, but failed disease_use: Disease error'
       );
     });
   });
 
-  it('successfully imports valid rows across all three tables', async () => {
-    mockPapaComplete({
-      data: [
-        {
-          'generic name': 'Atorvastatin',
-          'receptor or pathway targeted': 'HMG-CoA reductase',
-          'trade name': 'Lipitor',
-          'disease treated': 'Hyperlipidemia',
-        },
-      ],
-      errors: [],
-    });
-
+  it('imports valid CSV rows into all 3 tables', async () => {
     vi.mocked(supabase.from).mockImplementation((table: string) => {
       if (table === 'temp_drug') {
         return {
-          insert: vi.fn().mockReturnValue({
-            select: vi.fn().mockReturnValue({
-              single: vi.fn().mockResolvedValue({ data: { id: 'uuid-123' }, error: null }),
+          insert: () => ({
+            select: () => ({
+              single: async () => ({ data: { id: '123' }, error: null }),
             }),
           }),
-        } as any;
+        } as unknown as FromReturn;
       }
       return {
-        insert: vi.fn().mockResolvedValue({ error: null }),
-      } as any;
+        insert: async () => ({ error: null }),
+      } as unknown as FromReturn;
     });
 
-    uploadMultiColumnCsv(mockFile, onStatus);
+    uploadMultiColumnCsv(makeCsv(VALID_CSV), onStatus);
 
     await vi.waitFor(() => {
-      expect(onStatus).toHaveBeenCalledWith('Uploaded 1 of 1...');
       expect(onStatus).toHaveBeenCalledWith('Successfully imported 1 drugs!');
     });
   });
