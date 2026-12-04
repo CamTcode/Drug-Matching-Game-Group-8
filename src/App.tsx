@@ -198,42 +198,40 @@ export default function App() {
 
   // 5. menu screen (default)
   return (
-    <div id="main">
-      <img src={logo} alt="Pharmacy Matching Game logo" />
-      <h1>Pharmacy Matching Game</h1>
-      <p>Pick at least {MIN_CATEGORIES} categories</p>
-      <div id="buttons">
-        {CATEGORIES.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            className={selected.has(key) ? 'selected' : undefined}
-            aria-pressed={selected.has(key)}
-            onClick={() => toggle(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <>
       <button
-        id="start_btn"
+        id="admin_btn"
         type="button"
-        disabled={selected.size < MIN_CATEGORIES}
-        onClick={() => setScreen('game')}
-      >
-        Play
-      </button>
-      <a
-        id="admin_link"
-        href="#admin"
-        onClick={(e) => {
-          e.preventDefault();
-          setScreen('admin');
-        }}
+        onClick={() => setScreen('admin')}
       >
         Admin
-      </a>
-    </div>
+      </button>
+      <div id="main">
+        <img src={logo} alt="Pharmacy Matching Game logo" />
+        <h1>Pharmacy Matching Game</h1>
+        <p>Pick at least {MIN_CATEGORIES} categories</p>
+        <div id="buttons">
+          {CATEGORIES.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              className={selected.has(key) ? 'selected' : undefined}
+              aria-pressed={selected.has(key)}
+              onClick={() => toggle(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          id="start_btn"
+          type="button"
+          disabled={selected.size < MIN_CATEGORIES}
+          onClick={() => setScreen('game')}
+        >
+          Play
+        </button>
+      </div>
+    </>
   );
 }
-
