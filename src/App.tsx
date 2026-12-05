@@ -61,7 +61,7 @@ function Game({
     .map(drug => [drug[first.key], drug[second.key]] as const);
 
   const validMatches = getMatchingTerms(pairs, first.selected[0]);
-  return validMatches.has(second.selected[0]) ? 'Matched!' : 'Try again.';
+  return validMatches.has(second.selected[0]) ? 'Match!' : 'Try again.';
 }
 
   return (
