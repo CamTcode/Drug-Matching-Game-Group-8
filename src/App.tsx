@@ -8,7 +8,7 @@ import { SAMPLE_DRUGS } from './sampleDrugs';
 import { uploadMultiColumnCsv } from './csvParser';
 
 type Screen = 'menu' | 'game' | 'admin';
-// const TRANSITION_MS = import.meta.env.MODE === 'test' ? 0 : 450;
+const TRANSITION_MS = import.meta.env.MODE === 'test' ? 0 : 450;
 
 // Game is its own component, defined outside App
 function Game({
