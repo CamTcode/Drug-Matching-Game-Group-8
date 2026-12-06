@@ -32,7 +32,7 @@ If the scope ever changes (for example, progress tracking, spaced repetition, or
 
 ### Game play
 
-Each round shows 2–4 columns. Each column holds one field of the drug entries in that round (generic name, trade name, receptor or pathway targeted, and disease treated). The player matches the items across columns that belong to the same drug. The number of columns (2, 3, or 4) sets how many fields are matched at once. Rounds are built at runtime by sampling drug entries. The "simpler" and "more complex" modes: [TBD, define here or in [docs/requirements.md](requirements.md)].
+Each round shows 2–4 columns. Each column holds one field of the drug entries in that round (generic name, trade name, receptor or pathway targeted, and disease treated). The player matches the items across columns that belong to the same drug. The number of columns (2, 3, or 4) sets how many fields are matched at once. Rounds are built at runtime by sampling drug entries. The "simpler" and "more complex" modes are set by how many categories the player selects: matching two categories is the simpler mode, and matching all four is the more complex mode. Choosing three categories sits in between.
 
 The grid and the four-choice gamemodes have different rules. If two drugs share a disease, the grid can accept either valid selection. The four-choice generator selects one valid drug for the cards and excludes the other from the wrong choices.
 
@@ -232,7 +232,7 @@ Privacy: no personal student data is collected. The game is anonymous (see "Key 
 - Walking skeleton: deployed at https://drug-matching-game-group-8.thomcamd.workers.dev/ (Cloudflare Workers). The deployed commit is shown in the Cloudflare deployment history.
 - Production: Team Lead will have ownership of both accounts; all team members have access. The proposed schedule is a working version for the project partner to try by the end of week 1 of Spring 2027 and launch by the end of week 3, pending partner agreement.
 - Preview: Cloudflare builds a branch preview for each pull request, so a reviewer can try changes before they reach students.
-- Review gates: [state your team's rule, for example that changes to database schema, access policies, authentication, and deployment configuration need an approving review before merging].
+- Review gates: every change to `main` goes through a pull request that a teammate must review and approve before it is merged. Reviewers pay particular attention to changes to the database schema, access policies, authentication, and deployment configuration, because they are harder to undo.
 - Capacity: the game must support 70 simultaneous players (requirements, NFR-5). This is verified by the load test in §8, which is Planned.
 - Check before launch: Supabase and Cloudflare plan limits against the 70-player and 300-to-1,000-drug targets, who owns the Supabase project after the team's term ends (ADR-002, to be written). Deployment for mobile compatibility. CSV import works with partner access.
 - Rollback: redeploy the previous front-end build. Try it once and record that it works. https://docs.google.com/document/d/1HoQXkvBhDCyr2kreTyC6XONwZnpGja2nD393ma0HeHo/edit?tab=t.0 
@@ -278,4 +278,4 @@ GitHub Actions runs Vitest with coverage on every pull request. Matching tests u
 
 ### Load testing [Planned]
 
-A load test simulates 70 players at once against the deployed app (requirements, NFR-5 and SM-7). It runs with at least 300 drugs loaded, and again with 1,000. The tool is not yet chosen (§6). Scripts and results will be kept in the repository at [path, to be decided]. The test hits the team's own deployment only, and it counts toward the Supabase plan limits, so check them first.
+A load test simulates 70 players at once against the deployed app (requirements, NFR-5 and SM-7). It runs with at least 300 drugs loaded, and again with 1,000. The tool is not yet chosen (§6). Scripts and results will be kept in the repository in `load-tests/` (Planned; the folder does not exist yet). The test hits the team's own deployment only, and it counts toward the Supabase plan limits, so check them first.
