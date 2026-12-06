@@ -79,8 +79,8 @@ out of the output. Run it separately from `npm test`, which uses local
 fixtures and works offline.
 
 The standalone question generator draft and its tests live in
-`src/question.ts` and `src/question.test.ts`. Run
-`npm test -- src/question.test.ts --reporter=verbose` to see the test names
+`src/matching/question.ts` and `src/matching/question.test.ts`. Run
+`npm test -- src/matching/question.test.ts --reporter=verbose` to see the test names
 and a study term with four distinct card options and one correct match.
 The tests use five drug records copied from the supplied sample CSV and run
 offline.
