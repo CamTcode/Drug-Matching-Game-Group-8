@@ -16,7 +16,7 @@ Confirmed project priorities:
 - The result should be successfully deployed and have an interface that its intended maintainer can update.
 - The game should be customizable for different study needs.
 
-The stack is React, TypeScript, and Supabase. ESLint and Vitest run in CI on every pull request. Hosting, deployment, and access ownership have not been finalized. Do not present guesses about them as team decisions.
+The stack is React, TypeScript, and Supabase. ESLint and Vitest run in CI on every pull request. Deployed and hosted on Cloudflare. Do not present any guesses or assumptions on team ownership or design decisions.
 
 ## Core Product Requirements
 
