@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from './App';
 import { CATEGORIES } from './components/categories';
 import { supabase } from './supabaseClient';
-import { SAMPLE_DRUGS } from './sampleDrugs';
+import { SAMPLE_DRUGS } from './matching/sampleDrugs';
 
 vi.mock('./supabaseClient', () => ({
   supabase: {
