@@ -6,7 +6,7 @@ import { useAdminAuth } from './adminPage';
 import { supabase } from '../supabaseClient';
 
 // Mock the Supabase client so tests run offline without network calls
-vi.mock('./supabaseClient', () => ({
+vi.mock('../supabaseClient', () => ({
   supabase: {
     auth: {
       getSession: vi.fn(),
