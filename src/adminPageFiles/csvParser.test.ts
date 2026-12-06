@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { uploadMultiColumnCsv } from './csvParser';
-import { supabase } from './supabaseClient';
+import { supabase } from '../supabaseClient';
 
 vi.mock('./supabaseClient', () => ({
   supabase: {

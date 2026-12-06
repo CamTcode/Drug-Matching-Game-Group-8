@@ -3,7 +3,7 @@ import type { AuthError, Session, User } from '@supabase/supabase-js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useAdminAuth } from './adminPage';
-import { supabase } from './supabaseClient';
+import { supabase } from '../supabaseClient';
 
 // Mock the Supabase client so tests run offline without network calls
 vi.mock('./supabaseClient', () => ({
