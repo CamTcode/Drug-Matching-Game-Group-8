@@ -2,7 +2,7 @@ import { describe, it, vi, beforeEach, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { CATEGORIES } from './categories';
+import { CATEGORIES } from './components/categories';
 import { supabase } from './supabaseClient';
 import { SAMPLE_DRUGS } from './sampleDrugs';
 
