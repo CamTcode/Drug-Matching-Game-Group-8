@@ -44,7 +44,7 @@ We have Cloudflare run as an action but the result is not visible. We won't know
 
 ## Closed
 - R-1 Decided to be dynamic but for initial build for repo 1 its going to be static
-- R-2 Team meetings for Fall 2026 we're held on Wednesday's at 6:30pm on discord
+- R-2 Team meetings for Fall 2026 were held on Wednesday's at 6:30pm on discord
 - R-3 We decided on normal matching based system. With cards being simply clicked to match while being faceup. See RFC game choice. 
 - R-4 Linter tools have been updated, and will be updated if necessary at the start of winter term.
 - R-5 Files were organized at the time, but have become unorganized again. See R-6
