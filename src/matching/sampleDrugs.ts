@@ -1,4 +1,4 @@
-import type { CategoryKey } from './components/categories';
+import type { CategoryKey } from '../components/categories';
 
 // Pasted sample records. Each row keeps one drug's terms together.
 export const SAMPLE_DRUGS: ReadonlyArray<Record<CategoryKey, string>> = [
