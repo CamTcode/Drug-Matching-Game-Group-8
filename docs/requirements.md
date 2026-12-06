@@ -62,7 +62,7 @@ PharmD students preparing for their final licensing exam need to practice the re
 
 ## Closed questions
 
- # | Question | Owner | Answer |
+| # | Question | Owner | Answer |
 |---|----------|-------|------------------|
 | 3 | How is the admin page protected so learners can't edit content? | Olivia | Authenticated login page |
 | 4 | What exact date counts as the end of Spring 2027 for SM-1? | Aimee | Partner asked, they aren't sure. Just said by spring term |
