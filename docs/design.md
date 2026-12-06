@@ -179,7 +179,7 @@ Privacy: no student data is collected. The game is anonymous (see "Key assumptio
 ## 5. Deployment
 - Front end hosting: Cloudflare.
   Data: a hosted Supabase.
-- Production: Team Lead will have ownership of both accounts; Project partner agreed to target a working model in Spring 2027.
+- Production: Team Lead will have ownership of both accounts; Project partner has a loose requirement to target a working model by the end of Spring 2027.
 - Check before launch: Supabase plan limits, who owns the Supabase project after the team's term ends (ADR-002, to be written). Deployment for mobile compatibility. CSV import works with partner access.
 - Rollback: redeploy the previous front-end build. Try it once and record that it works. https://docs.google.com/document/d/1HoQXkvBhDCyr2kreTyC6XONwZnpGja2nD393ma0HeHo/edit?tab=t.0 
 
