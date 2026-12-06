@@ -12,11 +12,11 @@ Create a Pharmacy matching game using trade names, generic names, disease uses, 
 
 ### R-7 — Technical, M/H
 
-We have no formatter or linter in our CI pipeline. Although not detrimental, we are editing and work consistently on the same files. This can lead to messy looking code as we all have different ways of writing. 
+ESLint already checks relevant pull requests. But we have no separate formatting check or any agreed upon, file organization of the Repo. So inconsistent formatting can make shared files harder to review. 
 
-- **Owner:** Aimee
-- **Mitigate:** Begin research on a formatter or an addition to an existing tool
-- **Trigger:** PR's become increasingly hard to read, to the point where it starts affecting how our work is graded. 
+- **Owner:** Olivia
+- **Mitigate:** Setup another form of format checking and file organization system.
+- **Trigger:** If formatting repeatedly slows reviews, agree on formatting rules and automate them.
 
 ### R-8 — Technical, H/H
 
