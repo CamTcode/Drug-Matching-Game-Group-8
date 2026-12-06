@@ -209,7 +209,7 @@ Commands:
 
 ### Testing [partially implemented]
 
-Vitest runs automated tests in GitHub Actions and produces a coverage report. On `main` and also checks from Supabase for and insufficient-data handling. And Cloudflare deployment success
+GitHub Actions runs Vitest with coverage on every pull request. Matching tests use sample records, and admin sign-in and CSV tests simulate Supabase responses. Cloudflare builds a branch preview so a reviewer can try the web app before merge. The separate npm run check:supabase command verifies one live database read when run manually.
 
 - `npm test` runs the test suite.
 - `npm run test:coverage` runs the suite with coverage.
