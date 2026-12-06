@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import logo from './images/logo_v1.png';
-import { CATEGORIES, MIN_CATEGORIES, type CategoryKey } from './categories';
+import { CATEGORIES, MIN_CATEGORIES, type CategoryKey } from './components/categories';
 import SpeakerButton from './SpeakerButton';
 import { useAdminAuth } from './adminPageFiles/adminPage';
 import { getMatchingTerms, shuffle } from './question';
