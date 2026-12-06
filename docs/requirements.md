@@ -37,7 +37,7 @@ PharmD students preparing for their final licensing exam need to practice the re
 - **C-2**: Drug content comes from the project partner.
 - **C-3**: The application must be successfully deployed.
 - **C-4**: The project starts from nothing. There is no existing application, development workflow, or codebase to inherit.
-- **C-5**: The application will use Supabase for a database to store drug information, chosen for its flexibility with CSV importm, and Vercel to host and deploy the site. This is a decided technology choice.
+- **C-5**: The application will use Supabase for a database to store drug information, chosen for its flexibility with CSV importm, and Cloudflare to host and deploy the site. This is a decided technology choice.
 
 ## Success metrics
 
@@ -57,7 +57,12 @@ PharmD students preparing for their final licensing exam need to practice the re
 
 | # | Question | Owner | Answer needed by |
 |---|----------|-------|------------------|
-| 1 | Is iOS supported? Every iPhone browser uses WebKit, so the Chromium target in NFR-2 can't be met there. Is Safari on iOS in scope, or is iOS excluded? | TBD | TBD |
-| 2 | Are non Chromium browsers supported? | TBD | TBD |
-| 3 | How is the admin page protected so learners can't edit content? | TBD | TBD |
-| 4 | What exact date counts as the end of Spring 2027 for SM-1? | TBD | TBD |
+| 1 | Is iOS supported? Every iPhone browser uses WebKit, so the Chromium target in NFR-2 can't be met there. Is Safari on iOS in scope, or is iOS excluded? | Camden | Decision finalized for how the cards are going to be displayed |
+| 2 | Are non Chromium browsers supported? | Camden | When the cards are going to be displayed |
+
+## Closed questions
+
+ # | Question | Owner | Answer |
+|---|----------|-------|------------------|
+| 3 | How is the admin page protected so learners can't edit content? | Olivia | Authenticated login page |
+| 4 | What exact date counts as the end of Spring 2027 for SM-1? | Aimee | Partner asked, they aren't sure. Just said by spring term |
