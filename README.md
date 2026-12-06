@@ -1,11 +1,11 @@
 # Drug-Matching-Game-Group-8
 
 Customizable Drug-Matching Study Game for PharmD Licensing Exam Preparation:
-a fast-paced, game-based study app where players match drug information
+a fast-paced, game-based study website where pharmacy students match drug information
 across two to four columns: **generic name**, **trade name**,
 **mechanism of action**, and **disease use**.
 
-> Status: Checkpoint 1 (scaffold). The game itself is not implemented yet.
+> Status: Checkpoint 2 (scaffold). The game itself has begun implementation, but has not been finished. 
 
 Details: [docs/requirements.md](docs/requirements.md) and
 [docs/design.md](docs/design.md).
@@ -21,6 +21,7 @@ React and TypeScript for the app, Vitest for tests, and Supabase for the study d
 
 1. **Menu:** pick at least two categories (Generic Name, Trade Name, Disease treated, Pathway targeted), then press Play.
 2. **Game:** each selected category appears as a column of five tiles. Click a tile to select it, and click again to deselect it. Quit returns to the menu.
+3. **Admin:** Portal for the our partner where they can edit, and upload the current list for terms the database uses. 
 
 Tile contents are placeholders until the database is connected.
 
@@ -29,6 +30,13 @@ Tile contents are placeholders until the database is connected.
 ### Prerequisites
 
 - Node.js 22.22.1 or newer, and npm (included with Node)
+- Git
+- Access to modify the repo
+
+### Backend prerequistes
+
+- Access to the teams Supabase project
+- Access to the teams Cloudflare worker
 
 ### Run it
 
@@ -38,6 +46,7 @@ cd Drug-Matching-Game-Group-8
 npm install      # also installs the Husky pre-commit hook
 npm run lint     # runs ESLint
 npm test         # runs the Vitest suite
+npm run build    # runs local build command
 ```
 
 Run `npm run dev` to open the category selection screen locally.
@@ -45,9 +54,10 @@ Run `npm run dev` to open the category selection screen locally.
 ### Lint and test
 
 ```bash
-npm run lint       # check code style
-npm run lint:fix   # auto-fix lint issues
-npm test           # run all tests once
+npm run lint               # check code style
+npm run lint:fix           # auto-fix lint issues
+npm test                   # run all tests once
+npx vitest run --coverage  # runs vitest coverage tool
 ```
 
 CI runs lint and tests on every pull request. See `.github/workflows/`.
@@ -79,7 +89,9 @@ offline.
 
 ```
 .github/workflows/   CI workflows (lint.yml, test.yml)
-docs/                Requirements, design, and risk register
+docs/                Requirements, design, risk register, RFC's, and ADR's
+scripts/             Standalone helper programs
+supabase/            Schema for database
 src/                 Application source and tests
 eslint.config.mjs    ESLint configuration
 vitest.config.ts     Vitest configuration
@@ -87,14 +99,25 @@ vitest.config.ts     Vitest configuration
 
 ## Deployment
 
-The hosting platform is undecided. The decision, its owner, and its due
-date are tracked in [docs/risks.md](docs/risks.md), and the plan will be in
-the Deployment section of [docs/design.md](docs/design.md).
+The application is hosted and deployed using Cloudflare. The project is built every time a PR is merged on the repo. 
+
+Hosting platform: Cloudflare
+
+Repository: Drug-Matching-Game-Group-8
+
+Build command locally: npm run build
+
+Build output directory: dist
+
+Production URL: [https://drug-matching-game-group-8.thomcamd.workers.dev/]
 
 ## Rollback
 
-Revert the merge commit on `main` and push through a pull request. The
-staging plan is tracked in [docs/risks.md](docs/risks.md), landing by [DATE].
+If a deployment introduces an issue that affects the application, the team can revert the changes through GitHub. 
+A revert pull request will be created to undo the problematic changes and reviewed before being merged into main. 
+Once merged, Cloudflare will automatically deploy the reverted version, restoring the application to its previous working state.
+
+CI and pipelining help catch errors from this reverted change, and where they occur. As well as manual review by a member.
 
 ## Contributing
 
