@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import logo from './images/logo_v1.png';
 import { CATEGORIES, MIN_CATEGORIES, type CategoryKey } from './categories';
-import SpeakerButton from './SpeakerButton';
+import SpeakerButton from './speaker/SpeakerButton';
 import { useAdminAuth } from './adminPageFiles/adminPage';
 import { getMatchingTerms, shuffle } from './question';
 import { SAMPLE_DRUGS } from './sampleDrugs';
