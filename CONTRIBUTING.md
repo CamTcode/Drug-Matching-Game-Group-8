@@ -54,19 +54,24 @@ If none of the listed commit types fit, a team member may create a new type, as 
 
 ## Code Style, Linting & Formatting
 
-The technology stack has not been finalized. Our client’s previous teams used Unity (C#), so we are evaluating it as our likely option. We will confirm the stack by end of week 4 and update this section when we do. Until then, this is our plan:
+Our stack is TypeScript with React, built with Vite. We use ESLint for linting and do not use a separate code formatter.
 
-- **Automated check (CI):** a GitHub Actions job will run the formatter and linter on every pull request, and a PR cannot merge until it passes. 
-- **If we use Unity (C#):** the formatter is `dotnet format` and linting is done with Roslyn analyzers. Config lives in `.editorconfig` at the repository root.
-  - Check locally (same command CI runs): `dotnet format --verify-no-changes`
-  - Fix locally: `dotnet format`
-- **If we choose a different stack:** we will adopt the standard formatter and linter for that language and document the config file locations and commands here.
+- **Linter:** ESLint 9 with `typescript-eslint`, `eslint-plugin-react`, and `eslint-plugin-react-hooks`. The config is `eslint.config.mjs` at the repository root.
+  - Check locally (same command CI runs): `npm run lint`
+  - Fix locally: `npm run lint:fix`
+- **Automated check (CI):** the GitHub Actions workflow `.github/workflows/lint.yml` runs `npm run lint` on pull requests and on pushes to `main`. A PR cannot merge until it passes.
 
 ## Testing
 
-Tests should be held in a separate file using the testing framework (TBD, depending on how we code this it may change, but it will most likely be done with Unittest), to test individual functions. Manual testing can be done by other team members during a review, to ensure that the quality of the project is upheld and that a new feature isn't confusing from a users perspective. 
+We test with Vitest and React Testing Library (including `user-event` and `jest-dom`), running in a jsdom environment. Test files sit next to the code they test in `src/` and are named `*.test.ts` or `*.test.tsx`. Shared test setup is in `src/test/setup.ts`.
 
-Each major file should have its own test file, with a coverage threshold of 80%, and new tests should be made for that file whenever a new feature is made, to make sure both parts work cohesively together. 
+- **Run tests locally:** `npm test`
+- **Run tests with coverage:** `npm run test:coverage`
+- **Automated check (CI):** the GitHub Actions workflow `.github/workflows/test.yml` runs the tests with coverage on every pull request and on pushes to `main`, and uploads the coverage report as a build artifact.
+
+Each major file should have its own test file, and new tests should be added whenever a new feature is made, to make sure both parts work cohesively together. Our coverage target is 80%. Coverage is measured across the files in `src/`, excluding test files, `main.tsx`, `src/test/`, and type declaration files. The target is not currently enforced, so a PR will not fail for falling below it.
+
+Manual testing can be done by other team members during a review, to ensure that the quality of the project is upheld and that a new feature isn't confusing from a user's perspective.
 
 ## Definition of Done
 
@@ -74,18 +79,16 @@ A change is done when every check below passes. This is a shared commitment: the
 
 | # | Check | Enforced by | Status | Sprint | Owner |
 |---|-------|-------------|--------|--------|-------|
-| 1 | Lint and format pass | `.github/workflows/lint.yml`, set as a required status check. Config in `.editorconfig` (Unity/C#: `dotnet format --verify-no-changes`) | Not built yet | 2 | Project Manager |
-| 2 | Tests pass | `.github/workflows/test.yml`, set as a required status check. Framework depends on the final stack (Unity: Unity Test Framework/NUnit; otherwise the standard framework for that language) | Not built yet | 2 | Quality Owner |
-| 3 | 80% coverage on changed files | Coverage step in `test.yml` that fails below 80% (Unity: Code Coverage package) | Not built yet | 2 | AI Coordinator |
+| 1 | Lint passes | `.github/workflows/lint.yml` runs `npm run lint` (ESLint), set as a required status check. Config in `eslint.config.mjs` | Built | 2 | Project Manager |
+| 2 | Tests pass | `.github/workflows/test.yml` runs the Vitest suite with coverage, set as a required status check | Built | 2 | Quality Owner |
+| 3 | 80% coverage target | Coverage step in `test.yml` generates a report. The 80% minimum is not enforced yet, so a PR does not fail below it. Coverage is measured across `src/`, not only changed files | Partially built | 2 | AI Coordinator |
 | 4 | No secrets committed | GitHub secret scanning with push protection | Not built yet | 2 | Project Manager |
 | 5 | Dependencies checked | `.github/dependabot.yml`, with updates tested before merge (see Security & Secrets) | Not built yet | 2 | Project Manager |
-| 6 | Peer review approved | Branch protection on `main`: 1 approving review required, direct pushes blocked | Not built yet | 1 | Project Manager |
+| 6 | Peer review approved | Branch protection on `main`: 1 approving review required, direct pushes blocked | Built | 1 | Project Manager |
 | 7 | README, CHANGELOG, and (if direction changes) DIRECTIONS updated | PR template checklist (`.github/pull_request_template.md`), verified by the reviewer | Not built yet | 1 | Quality Owner |
 | 8 | Follows project direction and partner needs | PR template checkbox, confirmed by the Project Manager's review | Not built yet | 1 | Project Manager |
 | 9 | Follows AI guidelines | PR template checkbox, confirmed by the AI Coordinator's review | Not built yet | 1 | AI Coordinator |
 | 10 | Commit messages follow our format | Reviewer checks against the Commit Messages section (a commitlint CI job may be added later) | Manual | n/a | Quality Owner |
-
-**Until the CI gates exist (before Sprint 2):** the reviewer manually runs the formatter, tests, and coverage check locally and records the results in the PR description. Items 6 to 9 are manual checks until the PR template and branch protection are in place.
 
 **Who opens and reviews PRs:** the author opens the PR and fills in the template. The Quality Owner reviews it. If the Quality Owner is the author, a different team member reviews it, so no one approves their own work.
 
