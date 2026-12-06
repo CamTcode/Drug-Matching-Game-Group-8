@@ -41,7 +41,7 @@ The grid and the four-choice gamemodes have different rules. If two drugs share 
 ```mermaid
 flowchart LR
     student["Student"] --> app["React app on Cloudflare Workers"]
-    app --> grid["Category selection and placeholder grid"]
+    app --> grid["Category selection and matching grid using sample drug records"]
     admin["Administrator"] --> login["Admin sign-in screen"]
     app --- login
     login --> auth["Supabase Auth"]
@@ -63,7 +63,7 @@ Current work:
 
 | Component | Status and responsibility |
 | --- | --- |
-| Student web app | Category selection, a placeholder grid, and read-aloud are on `main`. Matching feedback with sample records is in PR #52. |
+| Student web app | On main, students choose two to four categories, select one term per column, and press Check for matching feedback. The grid uses bundled sample drug records and supports read-aloud. |
 | Question generator | Standalone logic and tests are on `main`. The generator takes related term pairs and can be exercised from a terminal. |
 | Admin screen | The browser app has Supabase sign-in and sign-out. [PR #60](https://github.com/CamTcode/Drug-Matching-Game-Group-8/pull/60) proposes a CSV upload that writes to the three `temp_*` tables. |
 | Supabase Auth and Data API | The browser uses Supabase for sign-in. A separate read-only script requests one linked drug record from the Data API. |
