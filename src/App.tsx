@@ -2,10 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import logo from './images/logo_v1.png';
 import { CATEGORIES, MIN_CATEGORIES, type CategoryKey } from './categories';
 import SpeakerButton from './SpeakerButton';
-import { useAdminAuth } from './adminPage';
+import { useAdminAuth } from './adminPageFiles/adminPage';
 import { getMatchingTerms, shuffle } from './question';
 import { SAMPLE_DRUGS } from './sampleDrugs';
-import { uploadMultiColumnCsv } from './csvParser';
+import { uploadMultiColumnCsv } from './adminPageFiles/csvParser';
 
 type Screen = 'menu' | 'game' | 'admin';
 const TRANSITION_MS = import.meta.env.MODE === 'test' ? 0 : 450;
@@ -128,6 +128,7 @@ function AdminView({ onBack }: { onBack: () => void }) {
     e.target.value = '';
   }
 
+  //Admin login
   return (
     <div id="main">
       <h1>Admin Login</h1>

@@ -1,5 +1,5 @@
 import Papa from 'papaparse'; //parser because I'm not writing that
-import { supabase } from './supabaseClient';
+import { supabase } from '../supabaseClient';
 
 export function uploadMultiColumnCsv(
   file: File, //file imported
