@@ -176,46 +176,31 @@ The project uses TypeScript for application code. Shared interfaces and types sh
 
 ```mermaid
 erDiagram
-    DRUG ||--|{ TRADE_NAME : "has"
-    DRUG ||--|{ DISEASE_USE : "is used for"
-    DRUG ||--|{ MECHANISM : "targets"
-    SESSION ||--o{ QUESTION_LOG : "records"
+    DRUG ||--o{ TRADE_NAME : "has"
+    DRUG ||--o{ DISEASE_USE : "is used for"
 
     DRUG {
-        text generic_name PK
-        text pronunciation_override "Planned"
+        uuid id PK
+        text generic_name UK
+        text mechanism_of_action
+        timestamptz created_at
     }
 
     TRADE_NAME {
-        text trade_name
-        text generic_name PK, FK
+        uuid id PK
+        uuid drug_id FK
+        text name
+        timestamptz created_at
     }
 
     DISEASE_USE {
-        text disease_use
-        text generic_name PK, FK
-    }
-
-     MECHANISM {
-        text mechanism_of_action
-        text generic_name PK, FK
-    }
-
-    SESSION {
-        uuid session_id PK "Planned"
-        text device_id
-        timestamptz started_at
-        timestamptz last_activity_at
-        timestamptz ended_at
-    }
-
-    QUESTION_LOG {
-        uuid session_id FK "Planned"
-        int question_number
-        timestamptz started_at
-        timestamptz answered_at
+        uuid id PK
+        uuid drug_id FK
+        text description
+        timestamptz created_at
     }
 ```
+
 The DRUG table stores each drug's generic name as its primary key, which uniquely identifies each drug. The generic_name field is also used as a foreign key in the TRADE_NAME, DISEASE_USE, and MECHANISM tables to connect their entries to the corresponding drug.
 
 The related tables use composite primary keys consisting of generic_name and their respective information fields. This allows the same trade name, disease use, or mechanism of action to appear under different drugs while preventing duplicate entries for the same drug.
