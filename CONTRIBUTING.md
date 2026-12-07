@@ -1,172 +1,206 @@
 # Contributing Guide
-
-How to set up, code, test, review, and release so contributions meet our Definition of Done.
-A lot of this will be changed and edited as we get a more cohesive idea/structure of what we want to do, as we are building this from scratch.  
-
+ 
+How to set up, code, test, review, and release so contributions meet our Definition of Done. Parts of this guide will change as the project's structure becomes clearer.
+ 
 ## Code of Conduct
-
-Everyone must communicate with each other respectfully, maintain a professional and collaborative environment. Any issues between team members should be addressed so they can be solved as a team. If it starts to get out of hand you should contact your designated TA, or Professor while keeping your partner informed of what's going on. 
-
+ 
+Everyone must communicate respectfully and help maintain a professional, collaborative environment. Issues between team members should be addressed so they can be solved as a team. If a situation starts to get out of hand, contact your designated TA or Professor while keeping your partner informed of what is going on.
+ 
 ## Getting Started
-
-This will be filled out more later by our teams project manager, since we are making it from scratch we aren't 100% sure about how its going to be set up, especially since its more open ended. 
-
+ 
+**Requirements:** Node.js 22.22.1 or newer (npm is included) and Git. You also need access to modify the repo. Ask the Project Manager for access to the team's Supabase project and Cloudflare worker if your work needs them.
+ 
+```bash
+git clone https://github.com/CamTcode/Drug-Matching-Game-Group-8.git
+cd Drug-Matching-Game-Group-8
+npm install      # also installs the Husky pre-commit hook
+npm run lint     # runs ESLint
+npm test         # runs the Vitest suite
+npm run build    # runs the local build
+npm run dev      # opens the app locally
+```
+ 
+If lint, tests, and build all pass, your setup works.
+ 
+**Live database check (optional):** create a `.env.local` file as described in the [README](README.md#backend), then run `npm run check:supabase`. Keep `.env.local` out of Git. This check is separate from `npm test`, which uses local fixtures and works offline. It is not part of CI.
+ 
+**AI tools:** if you use AI coding tools, follow the instructions in [AGENTS.md](AGENTS.md).
+ 
 ## Branching & Workflow
-
-We will be using a trunk-based workflow, as it allows team members to work more asynchronously. Each team member will work on their own branch, pulling from main after any recent changes, after finishing their feature on their branch they will then make a pull request so it can be reviewed by your teams designated Quality owner, and finally be pushed to main. Changes to main should be done solely with a merge, while rebases can be used on your own branch/branches.
-
-The general process to follow is:
-- Create your own branch with the name representing your feature
-- Pull from main so it follows the latest changes
-- Make changes locally on your branch
-- Commit changes to your branch following the commit messages guide below
-- Create a pull request once finished
-- Quality owner reviews the pull request for any issues
-- Merge your branch into main
-
-Conventions on how to name your branch can be found here:
-| Type | Description | Example |
-|------|-------------|---------|
-| Feat | A new feature | feat/pause-button |
-| Test | Adding tests or fixing tests | test/score-calculation |
-| Fix | Bug fix | fix/title-not-showing |
-| Docs | Adding documents or changes to one | docs/update-readme |
-| Style | Changes to the style/format | style/add-header-credits |
-
-
+ 
+We use a trunk-based workflow, which lets team members work asynchronously. Each team member works on their own branch and pulls from `main` for recent changes. After finishing a feature, they open a pull request, which is reviewed by the team's designated Quality Owner and then merged into `main`. Changes to `main` are made only through a merge via pull request (direct pushes are blocked). Rebasing is fine on your own branches.
+ 
+The general process:
+ 
+1. Create your own branch with a name representing your feature.
+2. Pull from `main` so you have the latest changes.
+3. Make changes locally on your branch.
+4. Commit changes following the [Commit Messages](#commit-messages) guide.
+5. Open a pull request once finished.
+6. The Quality Owner reviews the pull request.
+7. Merge your branch into `main` via the pull request.
+ 
+Branch naming conventions:
+ 
+| Type  | Description                        | Example                  |
+| ----- | ---------------------------------- | ------------------------ |
+| Feat  | A new feature                      | `feat/pause-button`      |
+| Test  | Adding tests or fixing tests       | `test/score-calculation` |
+| Fix   | Bug fix                            | `fix/title-not-showing`  |
+| Docs  | Adding documents or changes to one | `docs/update-readme`     |
+| Style | Changes to the style/format        | `style/add-header-credits` |
+ 
 ## Issues & Planning
-
-Issues can be addressed and logged in the 'Issues' tab in this repo. Provide a cohesive title of the issue, as well as a more in depth description. Include a proper label based on the intensity of the issue, and who you think is applicable to help. Issues should also be notified through a communication channel of your choice, but addressed in the repository.  
-
+ 
+Log issues in the **Issues** tab of this repo. Give each issue a clear title and a more in-depth description. Add a label based on the severity of the issue, and tag who you think is best suited to help. Also notify the team through a communication channel of your choice, but keep the discussion and resolution recorded in the repository.
+ 
 ## Commit Messages
-
-Follow a conventional commits format, with the type of commit in front, then a brief description after. Some examples can be found below as well as the general format of a commit. 
-
-| Type | Description | Example |
-|------|-------------|---------|
-| Feat | A new feature | feat: added pause button to menu |
-| Test | Adding tests or fixing tests | test: new test for score calculation |
-| Fix | Bug fix | bug: fixed title not showing up |
-| Docs | Adding documents or changes to one | docs: edited README for the changes from xxxx branch |
-| Style | Changes to the style/format | style: added header with credits |
-
-If none of the listed commit types fit, a team member may create a new type, as long as it follows the example format. They must communicate their reasoning for the new type and the details of what it covers to the rest of the team before using it.
-
+ 
+Follow the conventional commits format: the commit type first, then a brief description.
+ 
+| Type  | Description                        | Example                                               |
+| ----- | ---------------------------------- | ----------------------------------------------------- |
+| Feat  | A new feature                      | `feat: added pause button to menu`                    |
+| Test  | Adding tests or fixing tests       | `test: new test for score calculation`                |
+| Fix   | Bug fix                            | `fix: fixed title not showing up`                     |
+| Docs  | Adding documents or changes to one | `docs: edited README for the changes from xxxx branch` |
+| Style | Changes to the style/format        | `style: added header with credits`                    |
+ 
+If none of the listed types fit, a team member may create a new type as long as it follows the same format. They must explain the reasoning and what the new type covers to the rest of the team before using it.
+ 
 ## Code Style, Linting & Formatting
-
+ 
 Our stack is TypeScript with React, built with Vite. We use ESLint for linting and do not use a separate code formatter.
-
+ 
 - **Linter:** ESLint 9 with `typescript-eslint`, `eslint-plugin-react`, and `eslint-plugin-react-hooks`. The config is `eslint.config.mjs` at the repository root.
-  - Check locally (same command CI runs): `npm run lint`
-  - Fix locally: `npm run lint:fix`
-- **Automated check (CI):** the GitHub Actions workflow `.github/workflows/lint.yml` runs `npm run lint` on pull requests and on pushes to `main`. A PR cannot merge until it passes.
-
+- **Check locally** (same command CI runs): `npm run lint`
+- **Fix locally:** `npm run lint:fix`
+- **Automated check (CI):** `.github/workflows/lint.yml` runs `npm run lint` on pull requests and on pushes to `main`. A PR cannot merge until it passes.
+- **Pre-commit hook:** `npm install` sets up a Husky pre-commit hook that runs checks before each commit. Do not bypass it with `--no-verify`. If the hook blocks a commit, fix the problem instead.
+ 
 ## Testing
-
-We test with Vitest and React Testing Library (including `user-event` and `jest-dom`), running in a jsdom environment. Test files sit next to the code they test in `src/` and are named `*.test.ts` or `*.test.tsx`. Shared test setup is in `src/test/setup.ts`.
-
+ 
+We test with Vitest and React Testing Library (including user-event and jest-dom) in a jsdom environment. Test files sit next to the code they test in `src/` and are named `*.test.ts` or `*.test.tsx`. Shared test setup is in `src/test/setup.ts`.
+ 
 - **Run tests locally:** `npm test`
-- **Run tests with coverage:** `npm run test:coverage`
-- **Automated check (CI):** the GitHub Actions workflow `.github/workflows/test.yml` runs the tests with coverage on every pull request and on pushes to `main`, and uploads the coverage report as a build artifact.
-
-Each major file should have its own test file, and new tests should be added whenever a new feature is made, to make sure both parts work cohesively together. Our coverage target is 80%. Coverage is measured across the files in `src/`, excluding test files, `main.tsx`, `src/test/`, and type declaration files. The target is not currently enforced, so a PR will not fail for falling below it.
-
-Manual testing can be done by other team members during a review, to ensure that the quality of the project is upheld and that a new feature isn't confusing from a user's perspective.
-
+- **Run a single test file:** `npm test -- src/matching/question.test.ts`
+- **Run tests with coverage:** `npx vitest run --coverage`
+- **Automated check (CI):** `.github/workflows/test.yml` runs the tests with coverage on every pull request and on pushes to `main`, and uploads the coverage report as a build artifact.
+ 
+Tests run offline against local fixtures, so they do not need Supabase access.
+ 
+Each major file should have its own test file, and new tests should be added whenever a new feature is made, so the pieces are verified to work together. Our coverage target is **80%**, measured across the files in `src/`, excluding test files, `main.tsx`, `src/test/`, and type declaration files. The target is not currently enforced, so a PR will not fail for falling below it.
+ 
+Other team members can also test manually during review to confirm quality and that a new feature is not confusing from a user's perspective.
+ 
 ## Definition of Done
-
-A change is done when every check below passes. This is a shared commitment: the author, the reviewer, and the role owners each have a part. The checks must pass before anything merges to `main`. Branch protection on `main` (see table) is what makes that rule enforceable instead of a matter of memory.
-
-| # | Check | Enforced by | Status | Sprint | Owner |
-|---|-------|-------------|--------|--------|-------|
-| 1 | Lint passes | `.github/workflows/lint.yml` runs `npm run lint` (ESLint), set as a required status check. Config in `eslint.config.mjs` | Built | 2 | Project Manager |
-| 2 | Tests pass | `.github/workflows/test.yml` runs the Vitest suite with coverage, set as a required status check | Built | 2 | Quality Owner |
-| 3 | 80% coverage target | Coverage step in `test.yml` generates a report. The 80% minimum is not enforced yet, so a PR does not fail below it. Coverage is measured across `src/`, not only changed files | Partially built | 2 | AI Coordinator |
-| 4 | No secrets committed | GitHub secret scanning with push protection | Not built yet | 2 | Project Manager |
-| 5 | Dependencies checked | `.github/dependabot.yml`, with updates tested before merge (see Security & Secrets) | Not built yet | 2 | Project Manager |
-| 6 | Peer review approved | Branch protection on `main`: 1 approving review required, direct pushes blocked | Built | 1 | Project Manager |
-| 7 | README, CHANGELOG, and (if direction changes) DIRECTIONS updated | PR template checklist (`.github/pull_request_template.md`), verified by the reviewer | Not built yet | 1 | Quality Owner |
-| 8 | Follows project direction and partner needs | PR template checkbox, confirmed by the Project Manager's review | Not built yet | 1 | Project Manager |
-| 9 | Follows AI guidelines | PR template checkbox, confirmed by the AI Coordinator's review | Not built yet | 1 | AI Coordinator |
-| 10 | Commit messages follow our format | Reviewer checks against the Commit Messages section (a commitlint CI job may be added later) | Manual | n/a | Quality Owner |
-
+ 
+A change is done when every check below passes. This is a shared commitment: the author, the reviewer, and the role owners each have a part. The checks must pass before anything merges to `main`. Branch protection on `main` makes this rule enforceable instead of a matter of memory.
+ 
+| #  | Check | Enforced by | Status | Sprint | Owner |
+| -- | ----- | ----------- | ------ | ------ | ----- |
+| 1  | Lint passes | `.github/workflows/lint.yml` runs `npm run lint` (ESLint), set as a required status check. Config in `eslint.config.mjs` | Built | 2 | Project Manager |
+| 2  | Tests pass | `.github/workflows/test.yml` runs the Vitest suite with coverage, set as a required status check | Built | 2 | Quality Owner |
+| 3  | 80% coverage target | Coverage step in `test.yml` generates a report. The 80% minimum is not enforced yet, so a PR does not fail below it. Coverage is measured across `src/`, not only changed files | Partially built | 2 | AI Coordinator |
+| 4  | No secrets committed | GitHub secret scanning with push protection | Not built yet | 2 | Project Manager |
+| 5  | Dependencies checked | `.github/dependabot.yml`, with updates tested before merge (see [Security & Secrets](#security--secrets)) | Not built yet | 2 | Project Manager |
+| 6  | Peer review approved | Branch protection on `main`: 1 approving review required, direct pushes blocked | Built | 1 | Project Manager |
+| 7  | README, CHANGELOG, and (if direction changes) DIRECTIONS updated | PR template checklist (`.github/pull_request_template.md`), verified by the reviewer | Not built yet | 1 | Quality Owner |
+| 8  | Follows project direction and partner needs | PR template checkbox, confirmed by the Project Manager's review | Not built yet | 1 | Project Manager |
+| 9  | Follows AI guidelines ([AGENTS.md](AGENTS.md)) | PR template checkbox, confirmed by the AI Coordinator's review | Not built yet | 1 | AI Coordinator |
+| 10 | Commit messages follow our format | Reviewer checks against the [Commit Messages](#commit-messages) section (a commitlint CI job may be added later) | Manual | n/a | Quality Owner |
+ 
 **Who opens and reviews PRs:** the author opens the PR and fills in the template. The Quality Owner reviews it. If the Quality Owner is the author, a different team member reviews it, so no one approves their own work.
-
-**If a check cannot be met:** the author lists which check and why in the PR description, and the reviewer records the decision there. It is not skipped silently.
-
+ 
+**If a check cannot be met:** the author lists which check and why in the PR description, and the reviewer records the decision there. It is never skipped silently.
+ 
 ## Contribution Norm
-
-**The norm:** every team member owns at least one piece of accepted work in every sprint. This is what feeds the contribution lines in Sprint Notes, so we write it as something we will actually follow.
-
+ 
+Every team member owns at least one piece of accepted work in every sprint. This feeds the contribution lines in Sprint Notes, so we write it as something we will actually follow.
+ 
 **Where our work lives:** this GitHub repository. Pull requests, Issues, and PR reviews are the record. Work that happens elsewhere (Discord discussions, calls with our partner) counts only once it is logged in an Issue or PR.
-
+ 
 **What "accepted" means:**
-
+ 
 | Kind of work | Accepted when |
-|--------------|---------------|
+| ------------ | ------------- |
 | New feature | PR merged to `main` after meeting the Definition of Done |
 | Bug fix | Issue closed and linked to a merged PR |
-| Tests | PR merged that adds or fixes tests, with coverage requirement met |
+| Tests | PR merged that adds or fixes tests, with the new code covered by tests (80% target) |
 | Docs, style, or formatting | PR merged after review by someone other than the author (a Discord discussion alone does not count) |
 | Code review | Review logged on GitHub on a PR you did not author, with substantive comments or an approval |
-
+ 
 **Making the norm workable:**
-
-- **Sizing:** one feature or change per PR, small enough to review in about 30 minutes ✱. If a feature is bigger, split it across several PRs or Issues so each person's contribution is visible.
+ 
+- **Sizing:** one feature or change per PR, small enough to review in about 30 minutes. If a feature is bigger, split it across several PRs or Issues so each person's contribution is visible.
 - **Review turnaround:** reviewers respond within 2 business days. If a PR sits longer, the author pings the reviewer in Discord, then asks the Project Manager to reassign it.
 - **Pairing:** pair work is allowed. The pair opens one PR with both names in the description and uses `Co-authored-by:` in the commit, so both people are credited.
 - **Mid-sprint check:** at the midpoint of each sprint, the team checks that everyone has an open Issue or PR assigned. If someone is blocked, we adjust scope or pair them with a teammate instead of waiting until the end.
 - **Missing the norm:** if someone can't land accepted work in a sprint (illness, blocker), they tell the team before the sprint ends, and the reason is noted in Sprint Notes.
-
+ 
 ## Pull Requests & Reviews
-
-All code changes should be submitted through a pull request. Extra communication through your designated channel should also be created for large features being added and to make sure all roles give proper input. 
-
-For the person creating a pull request:
-- Have a clear title and description, as well as a summary of the feature/changes
-- Keep it scoped, it should be one feature or one change. 
-- The results of their own test file and the linting checker
-
-For the person reviewing:
-- Check that they follow the initial steps for the defintion of done checklist
-- That they have ran their code through the lint checker and have a test file
-- Create new tests to make sure they didn't miss any major bugs 
-- Check they followed the commit style
-- Review their README changes to make sure its a proper summary
-
+ 
+All code changes are submitted through a pull request. For large features, also communicate through your designated channel so all roles can give input.
+ 
+**For the person creating a pull request:**
+ 
+- Write a clear title and description, with a summary of the feature or changes.
+- Keep it scoped: one feature or one change.
+- Include the results of your own tests and the lint check.
+ 
+**For the person reviewing:**
+ 
+- Check that the Definition of Done checklist has been followed.
+- Check that the code passes lint and has a test file.
+- Write additional tests to catch any major bugs the author may have missed.
+- Check that commits follow the commit style.
+- Review README changes to make sure they are an accurate summary.
+ 
 ## CI/CD
-
-To be determined and made, when we have a more concrete foundation of where we want the project to go. Will be written by project manager by Sprint 2. 
-
-## Code Style, Linting & Formatting
-
-We use React with TypeScript. A GitHub Actions job runs ESLint on every pull request, and a PR cannot merge until it passes. Config lives in `eslint.config.js` at the repository root.
-
-- Check locally (same command CI runs): `npm run lint`
-- Fix locally: `npm run lint -- --fix`
-  
+ 
+GitHub Actions runs `lint.yml` and `test.yml` (in `.github/workflows/`) on every pull request and on pushes to `main`. Both are required status checks.
+ 
+When a PR is merged to `main`, Cloudflare builds the project (`npm run build`, output directory `dist`) and deploys it automatically. The production URL is listed in the [README](README.md#deployment).
+ 
 ## Security & Secrets
-
-Private user info should not be committed to the repository as well as, passwords, keys, and access tokens. Any concerns should be reported privately to the project partner and discussed amongst the team about how to solve the issue. Dependencies should be up to date, and checked before being used. When updating a dependency, it should be tested for compatibility with the current code before being changed to prevent code from breaking. 
-
-Should be edited later by project manager to include scanning tools assigned in the definition of done section. 
-
+ 
+Never commit private user information, passwords, keys, or access tokens to the repository.
+ 
+- Keep local configuration in `.env.local`, which must stay out of Git.
+- Only the Supabase **publishable** key belongs in client-side code or local checks. Never commit service-role or admin keys.
+- Report any concerns privately to the project partner and discuss with the team how to resolve them.
+- Keep dependencies up to date and check them before using them. When updating a dependency, test it for compatibility with the current code before merging so nothing breaks.
+ 
+Scanning tools assigned in the Definition of Done (secret scanning, Dependabot) will be documented here by the Project Manager as they are set up.
+ 
 ## Documentation Expectations
-
-As stated in the definition of done, necessary changes must be made to the `README.md` if a feature is major enough or setup instructions change, as well as adding a summary in `CHANGELOG.md`. If a feature could potentially change the direction of the project it should also be logged in `DIRECTIONS.md`.
-
+ 
+As stated in the Definition of Done:
+ 
+- Update `README.md` if a feature is major or setup instructions change, and add a summary to `CHANGELOG.md`.
+- If a feature could change the direction of the project, also log it in `DIRECTIONS.md`.
+- Longer design discussions and decisions live in `docs/` as RFCs and ADRs. Use an RFC to propose a significant change and an ADR to record a decision once it is made. Link to them from your PR when relevant.
+ 
 ## Release Process
-
-We will be using a semantic versioning scheme (v1.0.0.0) for any releases, and tagging a commit with that semantic format as a release. `CHANGELOG.md` will follow this format, and act as a traceable history of our releases. Rollbacks should be done when a major bug in a new release has been found that makes it near unusable, otherwise minor updates should be made to attempt to solve the issue. The team should be notified, restore a previous version, fix the bug and add tests, then release the fixed version. 
-
-Publishing method is to be determined and will be edited in by the project manager in Sprint 2. 
-
+ 
+We use semantic versioning (`v1.0.0`) for releases and tag a commit with that version for each release. `CHANGELOG.md` follows the same format and acts as a traceable history of our releases.
+ 
+**Publishing:** the app is hosted on Cloudflare Workers and deploys automatically when a PR merges to `main`.
+ 
+**Rollbacks:** roll back when a major bug in a new release makes the app nearly unusable. Otherwise, make minor updates to fix the issue. To roll back:
+ 
+1. Notify the team.
+2. Open a revert pull request that undoes the problematic changes.
+3. After review, merge it. Cloudflare then redeploys the previous working version.
+4. Fix the bug, add tests, and release the fixed version.
+ 
 ## Support & Contact
-
-Use GitHub Issues for bugs and the Discord channel for general questions. Response time is around 1-2 business days. 
-
-Project Maintainer info:  
-Name: Olivia Cleveland  
-Email: clevelol@oregonstate.edu  
-Discord: https://discord.gg/dVwCYbRMav  
-Hours: 9:00am - 10:00pm PST  
+ 
+Use GitHub Issues for bugs and the Discord channel for general questions. Response time is around 1-2 business days.
+ 
+**Project Maintainer**
+ 
+- Name: Olivia Cleveland
+- Email: clevelol@oregonstate.edu
+- Discord: https://discord.gg/dVwCYbRMav
+- Hours: 9:00am - 10:00pm PT
