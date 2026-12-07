@@ -69,8 +69,8 @@ Notes on the diagram and Current work:
 - Cloudflare has been choosen instead of Vercel. This is because collaborating on Vercel with the free teir as a team had very limited capabilities, while Cloudflare has much better options.
 - The admin portal is a protected section of the existing React and TypeScript web app. It is separate from the student-facing game and reachable only after the administrator signs in. It lets the project partner add, edit, and delete drug entries manually and import them in bulk from CSV.
 - **Why a custom admin portal instead of Supabase's built-in CSV upload:** our data model uses separate tables linked by foreign keys, so terms can be related to each other. Supabase's upload tool loads one file into one table and cannot tell which columns belong in which table. The portal splits the uploaded CSV's columns into separate datasets, one per table, and writes each to the correct table with the correct relationships.
-- **Validation before saving:** the portal runs validation scripts on the uploaded file before anything is sent to Supabase. Problems are reported by row and column (for example, "row 14, mechanism_of_action: empty"). Nothing is written until the file passes validation and the partner confirms the import.
-- **Single-transaction write:** one upload touches several linked tables, so the portal sends the validated data to a Supabase function that inserts everything in one database transaction. If any insert fails, the whole import is rolled back, so a failure cannot leave partial or orphaned rows.
+- **Validation before saving (In progress):** The portal runs validation scripts on the uploaded CSV before sending data to Supabase. The intended design is to report problems by row and column (for example, "row 14, mechanism_of_action: empty") and prevent data from being written until the file passes validation and the partner confirms the import.
+- **Single-transaction write (Planned):** One upload touches several linked tables, so the intended design is to send the validated data to a Supabase function that inserts everything in one database transaction. If any insert fails, the whole transaction will be rolled back to prevent partial or orphaned rows.
 - Phone support is through the browser, so the UI must be responsive. Possibly need to be installable as a PWA is [TBD].
 
 Current work:
@@ -201,9 +201,9 @@ erDiagram
     }
 ```
 
-The DRUG table stores each drug's generic name as its primary key, which uniquely identifies each drug. The generic_name field is also used as a foreign key in the TRADE_NAME, DISEASE_USE, and MECHANISM tables to connect their entries to the corresponding drug.
+The DRUG table uses a UUID as its primary key and stores the generic name and mechanism of action. The generic_name field has a unique constraint to prevent duplicate drug entries.
 
-The related tables use composite primary keys consisting of generic_name and their respective information fields. This allows the same trade name, disease use, or mechanism of action to appear under different drugs while preventing duplicate entries for the same drug.
+The TRADE_NAME and DISEASE_USE tables each have their own UUID primary key and use drug_id as a foreign key referencing the DRUG table. This allows each drug to have multiple trade names and disease uses. This allows the same trade name, disease use, or mechanism of action to appear under different drugs while preventing duplicate entries for the same drug.
 
 Drugs are not grouped into categories or decks. Each drug is a single entry with its corresponding fields: generic name, trade name, diseases treated, and receptor targeted. Every round is built by sampling from the full set of entries. If the partner later wants grouping (for example, by drug class or exam topic), we will treat it as a new design decision. The medical content comes from the project side, provided by the partner, so the team has to build the structure of the data, not its medical correctness.
 
